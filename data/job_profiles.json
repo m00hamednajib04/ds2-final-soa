@@ -1,0 +1,327 @@
+{
+  "version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "notice": "Synthetic, representative job profiles for Tunisia (TN) and the European Union (EU). They do NOT represent measured labour-market statistics. ISCO-08 unit-group codes are given for orientation only.",
+  "profiles": [
+    {
+      "code": "TN-JR-PY-BACKEND",
+      "title": "Junior Python Backend Developer",
+      "market": "TN",
+      "category": "BACKEND",
+      "isco_group": "2512",
+      "source_note": "Synthetic representative profile; levels and weights are expert estimates, not labour-market statistics.",
+      "requirements": [
+        {
+          "competency": "PY_CORE",
+          "required_level": 3,
+          "weight": 0.25
+        },
+        {
+          "competency": "OOP",
+          "required_level": 2,
+          "weight": 0.1
+        },
+        {
+          "competency": "API_DEV",
+          "required_level": 3,
+          "weight": 0.2
+        },
+        {
+          "competency": "DB_ENG",
+          "required_level": 2,
+          "weight": 0.15
+        },
+        {
+          "competency": "TESTING",
+          "required_level": 2,
+          "weight": 0.15
+        },
+        {
+          "competency": "SECURITY",
+          "required_level": 2,
+          "weight": 0.1
+        },
+        {
+          "competency": "DEVOPS",
+          "required_level": 1,
+          "weight": 0.05
+        }
+      ]
+    },
+    {
+      "code": "TN-DJANGO-DEV",
+      "title": "Django Web Developer",
+      "market": "TN",
+      "category": "WEB",
+      "isco_group": "2513",
+      "source_note": "Synthetic representative profile; levels and weights are expert estimates, not labour-market statistics.",
+      "requirements": [
+        {
+          "competency": "PY_CORE",
+          "required_level": 3,
+          "weight": 0.2
+        },
+        {
+          "competency": "OOP",
+          "required_level": 3,
+          "weight": 0.15
+        },
+        {
+          "competency": "API_DEV",
+          "required_level": 3,
+          "weight": 0.2
+        },
+        {
+          "competency": "DB_ENG",
+          "required_level": 3,
+          "weight": 0.15
+        },
+        {
+          "competency": "TESTING",
+          "required_level": 2,
+          "weight": 0.1
+        },
+        {
+          "competency": "SECURITY",
+          "required_level": 2,
+          "weight": 0.1
+        },
+        {
+          "competency": "SW_ARCH",
+          "required_level": 2,
+          "weight": 0.1
+        }
+      ]
+    },
+    {
+      "code": "TN-DATA-ML-JR",
+      "title": "Junior Data / ML Engineer",
+      "market": "TN",
+      "category": "AI",
+      "isco_group": "2511",
+      "source_note": "Synthetic representative profile; levels and weights are expert estimates, not labour-market statistics.",
+      "requirements": [
+        {
+          "competency": "PY_CORE",
+          "required_level": 3,
+          "weight": 0.3
+        },
+        {
+          "competency": "AI_ENG",
+          "required_level": 3,
+          "weight": 0.35
+        },
+        {
+          "competency": "DB_ENG",
+          "required_level": 2,
+          "weight": 0.15
+        },
+        {
+          "competency": "TESTING",
+          "required_level": 1,
+          "weight": 0.1
+        },
+        {
+          "competency": "SW_ARCH",
+          "required_level": 1,
+          "weight": 0.1
+        }
+      ]
+    },
+    {
+      "code": "TN-QA-AUTOMATION",
+      "title": "QA Automation Engineer (Python)",
+      "market": "TN",
+      "category": "QUALITY",
+      "isco_group": "2519",
+      "source_note": "Synthetic representative profile; levels and weights are expert estimates, not labour-market statistics.",
+      "requirements": [
+        {
+          "competency": "PY_CORE",
+          "required_level": 2,
+          "weight": 0.25
+        },
+        {
+          "competency": "TESTING",
+          "required_level": 4,
+          "weight": 0.45
+        },
+        {
+          "competency": "DEVOPS",
+          "required_level": 2,
+          "weight": 0.2
+        },
+        {
+          "competency": "SECURITY",
+          "required_level": 1,
+          "weight": 0.1
+        }
+      ]
+    },
+    {
+      "code": "EU-BACKEND-SE",
+      "title": "Backend Software Engineer",
+      "market": "EU",
+      "category": "BACKEND",
+      "isco_group": "2512",
+      "source_note": "Synthetic representative profile; levels and weights are expert estimates, not labour-market statistics.",
+      "requirements": [
+        {
+          "competency": "PY_CORE",
+          "required_level": 4,
+          "weight": 0.2
+        },
+        {
+          "competency": "OOP",
+          "required_level": 3,
+          "weight": 0.1
+        },
+        {
+          "competency": "SW_ARCH",
+          "required_level": 3,
+          "weight": 0.15
+        },
+        {
+          "competency": "API_DEV",
+          "required_level": 4,
+          "weight": 0.15
+        },
+        {
+          "competency": "DB_ENG",
+          "required_level": 3,
+          "weight": 0.1
+        },
+        {
+          "competency": "TESTING",
+          "required_level": 3,
+          "weight": 0.1
+        },
+        {
+          "competency": "SECURITY",
+          "required_level": 3,
+          "weight": 0.1
+        },
+        {
+          "competency": "DEVOPS",
+          "required_level": 3,
+          "weight": 0.1
+        }
+      ]
+    },
+    {
+      "code": "EU-ML-ENGINEER",
+      "title": "Machine Learning Engineer",
+      "market": "EU",
+      "category": "AI",
+      "isco_group": "2511",
+      "source_note": "Synthetic representative profile; levels and weights are expert estimates, not labour-market statistics.",
+      "requirements": [
+        {
+          "competency": "PY_CORE",
+          "required_level": 4,
+          "weight": 0.2
+        },
+        {
+          "competency": "AI_ENG",
+          "required_level": 4,
+          "weight": 0.35
+        },
+        {
+          "competency": "SW_ARCH",
+          "required_level": 3,
+          "weight": 0.1
+        },
+        {
+          "competency": "TESTING",
+          "required_level": 3,
+          "weight": 0.1
+        },
+        {
+          "competency": "DEVOPS",
+          "required_level": 3,
+          "weight": 0.15
+        },
+        {
+          "competency": "DB_ENG",
+          "required_level": 2,
+          "weight": 0.1
+        }
+      ]
+    },
+    {
+      "code": "EU-DEVSECOPS",
+      "title": "DevSecOps Engineer (Python)",
+      "market": "EU",
+      "category": "SECURITY",
+      "isco_group": "2529",
+      "source_note": "Synthetic representative profile; levels and weights are expert estimates, not labour-market statistics.",
+      "requirements": [
+        {
+          "competency": "PY_CORE",
+          "required_level": 3,
+          "weight": 0.15
+        },
+        {
+          "competency": "SECURITY",
+          "required_level": 4,
+          "weight": 0.35
+        },
+        {
+          "competency": "DEVOPS",
+          "required_level": 4,
+          "weight": 0.3
+        },
+        {
+          "competency": "TESTING",
+          "required_level": 3,
+          "weight": 0.1
+        },
+        {
+          "competency": "SW_ARCH",
+          "required_level": 2,
+          "weight": 0.1
+        }
+      ]
+    },
+    {
+      "code": "EU-GRAD-SWE",
+      "title": "Graduate Software Engineer",
+      "market": "EU",
+      "category": "GENERAL",
+      "isco_group": "2512",
+      "source_note": "Synthetic representative profile; levels and weights are expert estimates, not labour-market statistics.",
+      "requirements": [
+        {
+          "competency": "PY_CORE",
+          "required_level": 3,
+          "weight": 0.25
+        },
+        {
+          "competency": "OOP",
+          "required_level": 3,
+          "weight": 0.2
+        },
+        {
+          "competency": "SW_ARCH",
+          "required_level": 2,
+          "weight": 0.15
+        },
+        {
+          "competency": "TESTING",
+          "required_level": 2,
+          "weight": 0.2
+        },
+        {
+          "competency": "SECURITY",
+          "required_level": 2,
+          "weight": 0.1
+        },
+        {
+          "competency": "DEVOPS",
+          "required_level": 1,
+          "weight": 0.1
+        }
+      ]
+    }
+  ]
+}

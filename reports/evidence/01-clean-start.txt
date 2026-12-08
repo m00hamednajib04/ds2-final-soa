@@ -1,0 +1,274 @@
+$ docker compose --profile dev down -v --remove-orphans
+# 2026-12-05T20:08:06Z
+ Container tuniskill-ds2-worker-1  Stopping
+ Container tuniskill-ds2-dashboard-1  Stopping
+ Container tuniskill-ds2-evaluator-dev-1  Stopping
+ Container tuniskill-ds2-dashboard-1  Stopped
+ Container tuniskill-ds2-dashboard-1  Removing
+ Container tuniskill-ds2-dashboard-1  Removed
+ Container tuniskill-ds2-worker-1  Stopped
+ Container tuniskill-ds2-worker-1  Removing
+ Container tuniskill-ds2-worker-1  Removed
+ Container tuniskill-ds2-backend-1  Stopping
+ Container tuniskill-ds2-mcp-1  Stopping
+ Container tuniskill-ds2-evaluator-dev-1  Stopped
+ Container tuniskill-ds2-evaluator-dev-1  Removing
+ Container tuniskill-ds2-evaluator-dev-1  Removed
+ Container tuniskill-ds2-backend-1  Stopped
+ Container tuniskill-ds2-backend-1  Removing
+ Container tuniskill-ds2-backend-1  Removed
+ Container tuniskill-ds2-db-1  Stopping
+ Container tuniskill-ds2-mcp-1  Stopped
+ Container tuniskill-ds2-mcp-1  Removing
+ Container tuniskill-ds2-mcp-1  Removed
+ Container tuniskill-ds2-deployer-1  Stopping
+ Container tuniskill-ds2-evaluator-1  Stopping
+ Container tuniskill-ds2-deployer-1  Stopped
+ Container tuniskill-ds2-deployer-1  Removing
+ Container tuniskill-ds2-deployer-1  Removed
+ Container tuniskill-ds2-anvil-1  Stopping
+ Container tuniskill-ds2-db-1  Stopped
+ Container tuniskill-ds2-db-1  Removing
+ Container tuniskill-ds2-db-1  Removed
+ Container tuniskill-ds2-evaluator-1  Stopped
+ Container tuniskill-ds2-evaluator-1  Removing
+ Container tuniskill-ds2-evaluator-1  Removed
+ Container tuniskill-ds2-anvil-1  Stopped
+ Container tuniskill-ds2-anvil-1  Removing
+ Container tuniskill-ds2-anvil-1  Removed
+ Volume tuniskill-ds2_anvil_state  Removing
+ Volume tuniskill-ds2_deployments  Removing
+ Volume tuniskill-ds2_pgdata  Removing
+ Volume tuniskill-ds2_media  Removing
+ Network tuniskill-ds2_default  Removing
+ Volume tuniskill-ds2_media  Removed
+ Volume tuniskill-ds2_deployments  Removed
+ Network tuniskill-ds2_eval_net  Removing
+ Volume tuniskill-ds2_anvil_state  Removed
+ Volume tuniskill-ds2_pgdata  Removed
+ Network tuniskill-ds2_default  Removed
+ Network tuniskill-ds2_eval_net  Removed
+# exit=0
+$ docker compose up -d --build --wait
+# 2026-12-05T20:08:35Z
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [evaluator internal] load build definition from evaluator.Dockerfile
+#1 transferring dockerfile: 1.19kB 0.0s done
+#1 DONE 0.0s
+
+#2 [deployer internal] load build definition from app.Dockerfile
+#2 transferring dockerfile: 1.02kB 0.0s done
+#2 DONE 0.0s
+
+#3 [deployer internal] load metadata for ghcr.io/astral-sh/uv:0.11.4
+#3 DONE 1.3s
+
+#4 [evaluator internal] load metadata for docker.io/library/python:3.13-slim
+#4 DONE 1.3s
+
+#5 [evaluator internal] load .dockerignore
+#5 transferring context: 239B done
+#5 DONE 0.0s
+
+#6 [deployer internal] load .dockerignore
+#6 transferring context: 239B done
+#6 DONE 0.0s
+
+#7 [deployer] FROM ghcr.io/astral-sh/uv:0.11.4@sha256:5164bf84e7b4e2e08ce0b4c66b4a8c996a286e6959f72ac5c6e0a3c80e8cb04a
+#7 DONE 0.0s
+
+#8 [deployer stage-0  1/10] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#8 DONE 0.0s
+
+#9 [evaluator internal] load build context
+#9 transferring context: 2.93kB 0.0s done
+#9 DONE 0.1s
+
+#10 [evaluator stage-0  3/10] WORKDIR /app
+#10 CACHED
+
+#11 [evaluator stage-0  6/10] COPY evaluator/ evaluator/
+#11 CACHED
+
+#12 [evaluator stage-0  7/10] COPY tests/__init__.py tests/__init__.py
+#12 CACHED
+
+#13 [evaluator stage-0  9/10] COPY data/evaluation_fixtures/security_corpus.json data/evaluation_fixtures/security_corpus.json
+#13 CACHED
+
+#14 [evaluator stage-0  5/10] RUN uv sync --locked --only-group evaluator --no-install-project && rm /usr/local/bin/uv
+#14 CACHED
+
+#15 [evaluator stage-0  2/10] COPY --from=ghcr.io/astral-sh/uv:0.11.4 /uv /usr/local/bin/uv
+#15 CACHED
+
+#16 [evaluator stage-0  4/10] COPY pyproject.toml uv.lock ./
+#16 CACHED
+
+#17 [evaluator stage-0  8/10] COPY tests/fixtures/ tests/fixtures/
+#17 CACHED
+
+#18 [evaluator stage-0 10/10] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin evaluator     && find /app -type d -name __pycache__ -prune -exec rm -rf {} +
+#18 CACHED
+
+#19 [evaluator] exporting to image
+#19 exporting layers done
+#19 writing image sha256:9bda290421cf5227fdd487dceb2c4a3308ee59608c9593f04ca78a315bb104ba 0.0s done
+#19 naming to docker.io/library/tuniskill-ds2-evaluator:latest 0.0s done
+#19 DONE 0.0s
+
+#20 [deployer internal] load build context
+#20 transferring context: 706.93kB 0.2s done
+#20 DONE 0.2s
+
+#15 [deployer stage-0  2/10] COPY --from=ghcr.io/astral-sh/uv:0.11.4 /uv /usr/local/bin/uv
+#15 CACHED
+
+#21 [deployer stage-0 3/8] RUN apt-get update     && apt-get install -y --no-install-recommends git     && rm -rf /var/lib/apt/lists/*
+#21 CACHED
+
+#22 [deployer stage-0 4/8] WORKDIR /app
+#22 CACHED
+
+#23 [deployer stage-0 5/8] COPY pyproject.toml uv.lock ./
+#23 CACHED
+
+#24 [deployer stage-0 6/8] RUN uv sync --locked --no-dev --no-install-project && rm /usr/local/bin/uv
+#24 CACHED
+
+#25 [evaluator] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#26 [deployer stage-0 7/8] COPY . .
+#26 DONE 0.1s
+
+#27 [deployer stage-0 8/8] RUN useradd --uid 10002 --create-home --shell /usr/sbin/nologin app     && mkdir -p /app/media /deployments && chown -R app:app /app/media /deployments
+#27 DONE 0.5s
+
+#28 [deployer] exporting to image
+#28 exporting layers 0.1s done
+#28 writing image sha256:76f5e1060fa5c8c2386c6e346afec4aab72717d626e3d03884b43d932456dd4b done
+#28 naming to docker.io/library/tuniskill-ds2-app:latest done
+#28 DONE 0.1s
+
+#29 [deployer] resolving provenance for metadata file
+#29 DONE 0.0s
+ deployer  Built
+ evaluator  Built
+ Network tuniskill-ds2_default  Creating
+ Network tuniskill-ds2_default  Created
+ Network tuniskill-ds2_eval_net  Creating
+ Network tuniskill-ds2_eval_net  Created
+ Volume "tuniskill-ds2_deployments"  Creating
+ Volume "tuniskill-ds2_deployments"  Created
+ Volume "tuniskill-ds2_pgdata"  Creating
+ Volume "tuniskill-ds2_pgdata"  Created
+ Volume "tuniskill-ds2_media"  Creating
+ Volume "tuniskill-ds2_media"  Created
+ Volume "tuniskill-ds2_anvil_state"  Creating
+ Volume "tuniskill-ds2_anvil_state"  Created
+ Container tuniskill-ds2-anvil-1  Creating
+ Container tuniskill-ds2-evaluator-1  Creating
+ Container tuniskill-ds2-db-1  Creating
+ Container tuniskill-ds2-anvil-1  Created
+ Container tuniskill-ds2-deployer-1  Creating
+ Container tuniskill-ds2-evaluator-1  Created
+ Container tuniskill-ds2-db-1  Created
+ Container tuniskill-ds2-deployer-1  Created
+ Container tuniskill-ds2-backend-1  Creating
+ Container tuniskill-ds2-mcp-1  Creating
+ Container tuniskill-ds2-backend-1  Created
+ Container tuniskill-ds2-mcp-1  Created
+ Container tuniskill-ds2-dashboard-1  Creating
+ Container tuniskill-ds2-worker-1  Creating
+ Container tuniskill-ds2-worker-1  Created
+ Container tuniskill-ds2-dashboard-1  Created
+ Container tuniskill-ds2-anvil-1  Starting
+ Container tuniskill-ds2-evaluator-1  Starting
+ Container tuniskill-ds2-db-1  Starting
+ Container tuniskill-ds2-evaluator-1  Started
+ Container tuniskill-ds2-db-1  Started
+ Container tuniskill-ds2-anvil-1  Started
+ Container tuniskill-ds2-anvil-1  Waiting
+ Container tuniskill-ds2-anvil-1  Healthy
+ Container tuniskill-ds2-deployer-1  Starting
+ Container tuniskill-ds2-deployer-1  Started
+ Container tuniskill-ds2-deployer-1  Waiting
+ Container tuniskill-ds2-evaluator-1  Waiting
+ Container tuniskill-ds2-db-1  Waiting
+ Container tuniskill-ds2-deployer-1  Waiting
+ Container tuniskill-ds2-db-1  Healthy
+ Container tuniskill-ds2-deployer-1  Exited
+ Container tuniskill-ds2-deployer-1  Exited
+ Container tuniskill-ds2-backend-1  Starting
+ Container tuniskill-ds2-backend-1  Started
+ Container tuniskill-ds2-backend-1  Waiting
+ Container tuniskill-ds2-evaluator-1  Healthy
+ Container tuniskill-ds2-mcp-1  Starting
+ Container tuniskill-ds2-mcp-1  Started
+ Container tuniskill-ds2-backend-1  Waiting
+ Container tuniskill-ds2-mcp-1  Waiting
+ Container tuniskill-ds2-mcp-1  Healthy
+ Container tuniskill-ds2-backend-1  Healthy
+ Container tuniskill-ds2-worker-1  Starting
+ Container tuniskill-ds2-backend-1  Healthy
+ Container tuniskill-ds2-dashboard-1  Starting
+ Container tuniskill-ds2-worker-1  Started
+ Container tuniskill-ds2-dashboard-1  Started
+ Container tuniskill-ds2-worker-1  Waiting
+ Container tuniskill-ds2-anvil-1  Waiting
+ Container tuniskill-ds2-backend-1  Waiting
+ Container tuniskill-ds2-deployer-1  Waiting
+ Container tuniskill-ds2-dashboard-1  Waiting
+ Container tuniskill-ds2-mcp-1  Waiting
+ Container tuniskill-ds2-db-1  Waiting
+ Container tuniskill-ds2-evaluator-1  Waiting
+ Container tuniskill-ds2-evaluator-1  Healthy
+ Container tuniskill-ds2-anvil-1  Healthy
+ Container tuniskill-ds2-db-1  Healthy
+ Container tuniskill-ds2-worker-1  Healthy
+ Container tuniskill-ds2-mcp-1  Healthy
+ Container tuniskill-ds2-backend-1  Healthy
+ Container tuniskill-ds2-deployer-1  Exited
+ Container tuniskill-ds2-dashboard-1  Healthy
+# exit=0
+$ docker compose ps -a
+# 2026-12-05T20:09:32Z
+NAME                        IMAGE                               COMMAND                  SERVICE     CREATED          STATUS                      PORTS
+tuniskill-ds2-anvil-1       ghcr.io/foundry-rs/foundry:latest   "/bin/sh -c 'anvil -…"   anvil       56 seconds ago   Up 52 seconds (healthy)     0.0.0.0:8546->8545/tcp
+tuniskill-ds2-backend-1     tuniskill-ds2-app:latest            "sh -c 'python backe…"   backend     56 seconds ago   Up 43 seconds (healthy)     0.0.0.0:8001->8000/tcp
+tuniskill-ds2-dashboard-1   tuniskill-ds2-app:latest            "streamlit run dashb…"   dashboard   56 seconds ago   Up 7 seconds (healthy)      8000/tcp, 0.0.0.0:8502->8501/tcp
+tuniskill-ds2-db-1          postgres:16-alpine                  "docker-entrypoint.s…"   db          56 seconds ago   Up 52 seconds (healthy)     0.0.0.0:5433->5432/tcp
+tuniskill-ds2-deployer-1    tuniskill-ds2-app:latest            "python scripts/depl…"   deployer    56 seconds ago   Exited (0) 43 seconds ago   
+tuniskill-ds2-evaluator-1   tuniskill-ds2-evaluator:latest      "python -m evaluator…"   evaluator   56 seconds ago   Up 52 seconds (healthy)     
+tuniskill-ds2-mcp-1         tuniskill-ds2-app:latest            "python -m mcp_serve…"   mcp         56 seconds ago   Up 41 seconds (healthy)     8000/tcp, 127.0.0.1:8765->8765/tcp
+tuniskill-ds2-worker-1      tuniskill-ds2-app:latest            "python backend/mana…"   worker      56 seconds ago   Up 7 seconds                8000/tcp
+# exit=0
+$ docker compose logs deployer backend --no-log-prefix --tail 20
+# 2026-12-05T20:09:36Z
+deployed SkillCredentialRegistry at 0x5FbDB2315678afecb367f032d93F642f64180aa3 (chain 31337, block 1, tx 0x15e651fcd2c94ea028b9920797aae87d078906ac751536c614cbcf5e83c48a21)
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying submissions.0001_initial... OK
+  Applying competencies.0001_initial... OK
+  Applying competencies.0002_initial... OK
+  Applying credentials.0001_initial... OK
+  Applying credentials.0002_initial... OK
+  Applying sessions.0001_initial... OK
+  Applying submissions.0002_feedback_rating_validators... OK
+  Applying workflows.0001_initial... OK
+taxonomy 1.0.0: 9 competencies; job profiles 1.0.0: 8 profiles
+created reviewer (REVIEWER)
+created agent-service (AGENT_SERVICE)
+Starting server at tcp:port=8000:interface=0.0.0.0
+HTTP/2 support not enabled (install the http2 and tls Twisted extras)
+Configuring endpoint tcp:port=8000:interface=0.0.0.0
+Listening on TCP address 0.0.0.0:8000
+127.0.0.1:50608 - - [05/Dec/2026:21:09:24] "GET /healthz/" 200 16
+127.0.0.1:55056 - - [05/Dec/2026:21:09:30] "GET /healthz/" 200 16
+127.0.0.1:42332 - - [05/Dec/2026:21:09:36] "GET /healthz/" 200 16
+# exit=0
+$ curl -s http://localhost:8001/healthz/
+# 2026-12-05T20:09:40Z
+{"status": "ok"}# exit=0

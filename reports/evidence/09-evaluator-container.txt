@@ -1,0 +1,63 @@
+$ docker compose run --rm --no-deps evaluator python -m pytest evaluator/tests -v -p no:cacheprovider
+# 2026-12-05T20:13:36Z
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 39 items
+
+evaluator/tests/test_ast_analyzer.py::test_complexity_counts_decision_points PASSED [  2%]
+evaluator/tests/test_ast_analyzer.py::test_nested_functions_measured_separately PASSED [  5%]
+evaluator/tests/test_ast_analyzer.py::test_structure_typing_docstrings_and_classes PASSED [  7%]
+evaluator/tests/test_ast_analyzer.py::test_syntax_error_reported_not_raised PASSED [ 10%]
+evaluator/tests/test_ast_analyzer.py::test_import_resolution_and_framework_detection PASSED [ 12%]
+evaluator/tests/test_ast_analyzer.py::test_find_cycles_self_loop_and_dag PASSED [ 15%]
+evaluator/tests/test_ast_analyzer.py::test_test_functions_detected_only_in_test_files PASSED [ 17%]
+evaluator/tests/test_grpc.py::test_full_rpc_cycle_returns_structured_result PASSED [ 20%]
+evaluator/tests/test_grpc.py::test_typed_fields_match_report PASSED      [ 23%]
+evaluator/tests/test_grpc.py::test_rpc_errors PASSED                     [ 25%]
+evaluator/tests/test_grpc.py::test_invalid_archive_reported_as_failed_job PASSED [ 28%]
+evaluator/tests/test_grpc.py::test_unreachable_evaluator PASSED          [ 30%]
+evaluator/tests/test_pipeline.py::test_good_repository_report PASSED     [ 33%]
+evaluator/tests/test_pipeline.py::test_vulnerable_repository_report PASSED [ 35%]
+evaluator/tests/test_pipeline.py::test_reports_are_distinguishable_and_reproducible PASSED [ 38%]
+evaluator/tests/test_pipeline.py::test_missing_tests_finding PASSED      [ 41%]
+evaluator/tests/test_pipeline.py::test_tests_are_skipped_without_sandbox SKIPPED [ 43%]
+evaluator/tests/test_repository_loader.py::test_extracts_and_strips_single_top_directory PASSED [ 46%]
+evaluator/tests/test_repository_loader.py::test_path_traversal_rejected[entries0] PASSED [ 48%]
+evaluator/tests/test_repository_loader.py::test_path_traversal_rejected[entries1] PASSED [ 51%]
+evaluator/tests/test_repository_loader.py::test_path_traversal_rejected[entries2] PASSED [ 53%]
+evaluator/tests/test_repository_loader.py::test_path_traversal_rejected[entries3] PASSED [ 56%]
+evaluator/tests/test_repository_loader.py::test_symlink_rejected PASSED  [ 58%]
+evaluator/tests/test_repository_loader.py::test_sha_mismatch_and_garbage_rejected PASSED [ 61%]
+evaluator/tests/test_repository_loader.py::test_zip_bomb_ratio_rejected PASSED [ 64%]
+evaluator/tests/test_repository_loader.py::test_vendor_directories_skipped PASSED [ 66%]
+evaluator/tests/test_sandbox.py::test_runs_as_non_root PASSED            [ 69%]
+evaluator/tests/test_sandbox.py::test_wall_clock_timeout_kills_process_group PASSED [ 71%]
+evaluator/tests/test_sandbox.py::test_cpu_limit PASSED                   [ 74%]
+evaluator/tests/test_sandbox.py::test_memory_limit PASSED                [ 76%]
+evaluator/tests/test_sandbox.py::test_network_blocked PASSED             [ 79%]
+evaluator/tests/test_sandbox.py::test_file_size_limit PASSED             [ 82%]
+evaluator/tests/test_sandbox.py::test_environment_is_scrubbed PASSED     [ 84%]
+evaluator/tests/test_sandbox.py::test_cannot_write_outside_workspace PASSED [ 87%]
+evaluator/tests/test_sandbox.py::test_real_student_tests_pass_and_fail_as_expected PASSED [ 89%]
+evaluator/tests/test_sandbox.py::test_root_is_refused PASSED             [ 92%]
+evaluator/tests/test_security_analyzer.py::test_findings_have_full_structure PASSED [ 94%]
+evaluator/tests/test_security_analyzer.py::test_secret_values_are_redacted_in_evidence PASSED [ 97%]
+evaluator/tests/test_security_analyzer.py::test_corpus_precision_recall_f1 PASSED [100%]
+
+=============================== warnings summary ===============================
+../opt/venv/lib/python3.13/site-packages/_pytest/config/__init__.py:1636
+  /opt/venv/lib/python3.13/site-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: DJANGO_SETTINGS_MODULE
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] evaluator/tests/test_pipeline.py:86: non-Linux behaviour
+================== 38 passed, 1 skipped, 1 warning in 19.24s ===================
+# exit=0
+$ docker compose run --rm --no-deps evaluator id
+# 2026-12-05T20:14:04Z
+uid=10001(evaluator) gid=10001(evaluator) groups=10001(evaluator)
+# exit=0

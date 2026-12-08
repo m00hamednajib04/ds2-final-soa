@@ -1,0 +1,122 @@
+$ uv run python scripts/evaluate_models.py
+# 2026-12-05T20:14:20Z
+{
+  "security_analyzer": {
+    "tp": 22,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.9565,
+    "recall": 0.88,
+    "f1": 0.9167,
+    "misclassified": [
+      {
+        "id": "aliased-pickle",
+        "expected": [
+          "TSK-S103"
+        ],
+        "detected": [],
+        "correct": false
+      },
+      {
+        "id": "getattr-system",
+        "expected": [
+          "TSK-S106"
+        ],
+        "detected": [],
+        "correct": false
+      },
+      {
+        "id": "sql-via-helper",
+        "expected": [
+          "TSK-S108"
+        ],
+        "detected": [],
+        "correct": false
+      },
+      {
+        "id": "token-identifier",
+        "expected": [],
+        "detected": [
+          "TSK-S107"
+        ],
+        "correct": false
+      }
+    ]
+  },
+  "anomaly_detector": {
+    "dataset": "data/evaluation_fixtures/anomaly_dataset.json (synthetic)",
+    "train_size": 308,
+    "test_size": 132,
+    "test_anomalies": 10,
+    "isolation_forest": {
+      "precision": 0.5556,
+      "recall": 1.0,
+      "f1": 0.7143
+    },
+    "zscore_baseline": {
+      "precision": 0.8333,
+      "recall": 0.5,
+      "f1": 0.625
+    },
+    "production_rule": {
+      "precision": 0.5556,
+      "recall": 1.0,
+      "f1": 0.7143
+    },
+    "per_kind_production_rule": {
+      "bulk_generated": {
+        "n": 2,
+        "flagged": 2
+      },
+      "hollow_test_gaming": {
+        "n": 2,
+        "flagged": 2
+      },
+      "minified": {
+        "n": 2,
+        "flagged": 2
+      },
+      "normal": {
+        "n": 122,
+        "flagged": 8
+      },
+      "pathological_complexity": {
+        "n": 4,
+        "flagged": 4
+      }
+    },
+    "selected": {
+      "contamination": 0.1,
+      "z_threshold": 4.0
+    },
+    "validation_top3": [
+      {
+        "contamination": 0.1,
+        "z": 4.0,
+        "precision": 0.8889,
+        "recall": 1.0,
+        "f1": 0.9412
+      },
+      {
+        "contamination": 0.08,
+        "z": 4.0,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333
+      },
+      {
+        "contamination": 0.03,
+        "z": 3.0,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889
+      }
+    ]
+  },
+  "notice": "Synthetic, hand-labelled datasets. Metrics are not claims about real code."
+}
+# exit=0
+$ git diff --stat -- reports/ml_metrics.json
+# 2026-12-05T20:14:30Z
+warning: in the working copy of 'reports/ml_metrics.json', CRLF will be replaced by LF the next time Git touches it
+# exit=0

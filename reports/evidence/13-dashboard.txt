@@ -1,0 +1,25 @@
+created demo-student
+created demo-employer
+Seed good_library: AWAITING_APPROVAL
+Seed vulnerable_app: COMPLETED
+
+Dashboard: http://localhost:8502
+  demo-student / demo-employer  (password: DEMO_PASSWORD)
+  reviewer                      (password: REVIEWER_PASSWORD) approves issuance
+
+# Manual browser verification, 2026-12-05 ~20:20 UTC, same stack as 01-clean-start (http://localhost:8502)
+# (Streamlit UI is not covered by automated end-to-end tests - Known Gap G15; this is an observation log.)
+reviewer   > Approval queue: "#4 Seed good_library" shown as eligible; tests PASSED (4 passed), 0 findings,
+             74 LOC, anomaly flag no; radar vs profile; TN/EU alignment bars for 8 profiles; learning plan
+             (AI_ENG 0->4, API_DEV 0->4, SECURITY 2->4); 5 defense questions labelled FALLBACK with evidence refs.
+             Clicked Approve -> "APPROVE recorded: the worker resumes the thread." -> live SSE trace expander
+             "Execution 4: COMPLETED" listing intake ... review_defense_questions ... (events streamed live).
+reviewer   > Credentials & transactions: 2 credentials ISSUED (urn:uuid:5b36375c-..., urn:uuid:a17f8690-...).
+reviewer   > System: database up, blockchain up (block 22), mcp up; counts submissions COMPLETED 5, executions COMPLETED 5.
+public     > "Verify a credential (no account needed)": pasted reports/demo-credential-package.tmp.json ->
+             "VALID: signature, commitment and on-chain anchor all check out" (structure ok, issuer signature ok, on-chain anchored).
+employer   > Talent search: "2 credentialed candidates (pseudonymous DIDs only)" - did:tuniskill:c5b00acc... best match
+             TN-QA-AUTOMATION 100%, did:tuniskill:c68d7f9b... best match EU-GRAD-SWE 100%.
+student    > My credentials: "TuniSkillCompetencyCredential - 2026-12-05 - ISSUED"; Submit project form (ZIP / HTTPS git URL).
+employer   > Tunisia context: Plotly geo map "Context only: governorate reference points" centred on Tunisia,
+             governorate markers coloured by region (24 in data/tunisia_governorates.json) (loaded plotly.js from the CDN; G19).

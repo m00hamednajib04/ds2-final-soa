@@ -1,0 +1,13 @@
+.git
+.venv
+**/__pycache__
+**/.pytest_cache
+.ruff_cache
+.env
+media
+staticfiles
+blockchain/out
+blockchain/cache
+blockchain/deployments/*.json
+dashboard/tests
+**/tests/fixtures/repos/**/.pytest_cache

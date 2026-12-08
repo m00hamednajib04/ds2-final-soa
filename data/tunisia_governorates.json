@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "note": "Approximate centroids of Tunisia's 24 governorates. Contextual reference for the dashboard map only: never student location, never labour-market statistics.",
+  "governorates": [
+    {"code": "TUN", "name": "Tunis", "region": "North-East", "lat": 36.81, "lon": 10.18},
+    {"code": "ARI", "name": "Ariana", "region": "North-East", "lat": 36.86, "lon": 10.19},
+    {"code": "BEN", "name": "Ben Arous", "region": "North-East", "lat": 36.75, "lon": 10.23},
+    {"code": "MAN", "name": "Manouba", "region": "North-East", "lat": 36.81, "lon": 10.10},
+    {"code": "NAB", "name": "Nabeul", "region": "North-East", "lat": 36.45, "lon": 10.73},
+    {"code": "ZAG", "name": "Zaghouan", "region": "North-East", "lat": 36.40, "lon": 10.14},
+    {"code": "BIZ", "name": "Bizerte", "region": "North-East", "lat": 37.27, "lon": 9.87},
+    {"code": "BEJ", "name": "Beja", "region": "North-West", "lat": 36.73, "lon": 9.18},
+    {"code": "JEN", "name": "Jendouba", "region": "North-West", "lat": 36.50, "lon": 8.78},
+    {"code": "KEF", "name": "Le Kef", "region": "North-West", "lat": 36.17, "lon": 8.70},
+    {"code": "SIL", "name": "Siliana", "region": "North-West", "lat": 36.08, "lon": 9.37},
+    {"code": "SOU", "name": "Sousse", "region": "Centre-East", "lat": 35.83, "lon": 10.64},
+    {"code": "MON", "name": "Monastir", "region": "Centre-East", "lat": 35.78, "lon": 10.83},
+    {"code": "MAH", "name": "Mahdia", "region": "Centre-East", "lat": 35.50, "lon": 11.06},
+    {"code": "SFA", "name": "Sfax", "region": "Centre-East", "lat": 34.74, "lon": 10.76},
+    {"code": "KAI", "name": "Kairouan", "region": "Centre-West", "lat": 35.68, "lon": 10.10},
+    {"code": "KAS", "name": "Kasserine", "region": "Centre-West", "lat": 35.17, "lon": 8.83},
+    {"code": "SBZ", "name": "Sidi Bouzid", "region": "Centre-West", "lat": 35.04, "lon": 9.48},
+    {"code": "GAB", "name": "Gabes", "region": "South-East", "lat": 33.88, "lon": 10.10},
+    {"code": "MED", "name": "Medenine", "region": "South-East", "lat": 33.35, "lon": 10.50},
+    {"code": "TAT", "name": "Tataouine", "region": "South-East", "lat": 32.93, "lon": 10.45},
+    {"code": "GAF", "name": "Gafsa", "region": "South-West", "lat": 34.43, "lon": 8.78},
+    {"code": "TOZ", "name": "Tozeur", "region": "South-West", "lat": 33.92, "lon": 8.13},
+    {"code": "KEB", "name": "Kebili", "region": "South-West", "lat": 33.70, "lon": 8.97}
+  ]
+}

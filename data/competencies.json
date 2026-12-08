@@ -1,0 +1,394 @@
+{
+  "version": "1.0.0",
+  "name": "TuniSkill competency taxonomy",
+  "notice": "Representative taxonomy for demonstration; areas inspired by ESCO and the European e-Competence Framework (e-CF). Not an official classification.",
+  "level_bands": [
+    {
+      "level": 0,
+      "min_score": 0
+    },
+    {
+      "level": 1,
+      "min_score": 10
+    },
+    {
+      "level": 2,
+      "min_score": 30
+    },
+    {
+      "level": 3,
+      "min_score": 50
+    },
+    {
+      "level": 4,
+      "min_score": 70
+    },
+    {
+      "level": 5,
+      "min_score": 85
+    }
+  ],
+  "competencies": [
+    {
+      "code": "PY_CORE",
+      "name": "Python programming",
+      "area": "PROGRAMMING",
+      "description": "Writes syntactically valid, idiomatic, documented and typed Python.",
+      "signals": [
+        {
+          "id": "syntax_valid",
+          "metric": "syntax_valid_ratio",
+          "weight": 0.25,
+          "mode": "ratio"
+        },
+        {
+          "id": "code_volume",
+          "metric": "loc",
+          "weight": 0.15,
+          "mode": "cap",
+          "cap": 800
+        },
+        {
+          "id": "decomposition",
+          "metric": "functions_per_module",
+          "weight": 0.15,
+          "mode": "cap",
+          "cap": 4
+        },
+        {
+          "id": "idioms",
+          "metric": "idiom_density",
+          "weight": 0.15,
+          "mode": "cap",
+          "cap": 0.5
+        },
+        {
+          "id": "type_hints",
+          "metric": "type_hint_ratio",
+          "weight": 0.15,
+          "mode": "ratio"
+        },
+        {
+          "id": "docstrings",
+          "metric": "docstring_ratio",
+          "weight": 0.15,
+          "mode": "ratio"
+        }
+      ],
+      "improvement_actions": [
+        "Add type hints to public functions and run a type checker.",
+        "Document modules and public functions with docstrings.",
+        "Use comprehensions, context managers and decorators where they simplify code."
+      ]
+    },
+    {
+      "code": "OOP",
+      "name": "Object-oriented programming",
+      "area": "PROGRAMMING",
+      "description": "Models the domain with classes, inheritance/composition and encapsulation.",
+      "signals": [
+        {
+          "id": "class_usage",
+          "metric": "classes",
+          "weight": 0.35,
+          "mode": "cap",
+          "cap": 6
+        },
+        {
+          "id": "inheritance",
+          "metric": "inheritance_ratio",
+          "weight": 0.2,
+          "mode": "cap",
+          "cap": 0.3
+        },
+        {
+          "id": "cohesive_classes",
+          "metric": "methods_per_class",
+          "weight": 0.25,
+          "mode": "cap",
+          "cap": 3
+        },
+        {
+          "id": "oop_features",
+          "metric": "oop_features",
+          "weight": 0.2,
+          "mode": "cap",
+          "cap": 3
+        }
+      ],
+      "improvement_actions": [
+        "Model core domain concepts as classes with clear responsibilities.",
+        "Use dataclasses, properties and abstract base classes for explicit contracts."
+      ]
+    },
+    {
+      "code": "SW_ARCH",
+      "name": "Software architecture",
+      "area": "ENGINEERING",
+      "description": "Organises code into cohesive packages with acyclic dependencies and small functions.",
+      "signals": [
+        {
+          "id": "modularity",
+          "metric": "modules",
+          "weight": 0.2,
+          "mode": "cap",
+          "cap": 8
+        },
+        {
+          "id": "packaging",
+          "metric": "packages",
+          "weight": 0.15,
+          "mode": "cap",
+          "cap": 2
+        },
+        {
+          "id": "internal_dependencies",
+          "metric": "internal_import_edges",
+          "weight": 0.15,
+          "mode": "cap",
+          "cap": 6
+        },
+        {
+          "id": "acyclic_imports",
+          "metric": "import_cycles",
+          "weight": 0.15,
+          "mode": "inverse",
+          "good": 0,
+          "bad": 3
+        },
+        {
+          "id": "low_complexity",
+          "metric": "avg_complexity",
+          "weight": 0.2,
+          "mode": "inverse",
+          "good": 3,
+          "bad": 12
+        },
+        {
+          "id": "small_functions",
+          "metric": "long_function_ratio",
+          "weight": 0.15,
+          "mode": "inverse",
+          "good": 0,
+          "bad": 0.3
+        }
+      ],
+      "improvement_actions": [
+        "Split large modules into packages with single responsibilities.",
+        "Break circular imports by introducing interfaces or moving shared code.",
+        "Refactor functions above complexity 10 or 50 lines."
+      ]
+    },
+    {
+      "code": "API_DEV",
+      "name": "API development",
+      "area": "ENGINEERING",
+      "description": "Builds web or RPC APIs with a framework and validated contracts.",
+      "signals": [
+        {
+          "id": "web_framework",
+          "metric": "web_frameworks",
+          "weight": 0.4,
+          "mode": "cap",
+          "cap": 1
+        },
+        {
+          "id": "api_tooling",
+          "metric": "api_frameworks",
+          "weight": 0.35,
+          "mode": "cap",
+          "cap": 2
+        },
+        {
+          "id": "async_io",
+          "metric": "async_functions",
+          "weight": 0.25,
+          "mode": "cap",
+          "cap": 3
+        }
+      ],
+      "improvement_actions": [
+        "Expose functionality through a REST/GraphQL/gRPC API with a framework.",
+        "Validate request payloads with schemas (serializers, pydantic, protobuf)."
+      ]
+    },
+    {
+      "code": "DB_ENG",
+      "name": "Database engineering",
+      "area": "DATA",
+      "description": "Persists data with an ORM or driver using safe, parameterised queries.",
+      "signals": [
+        {
+          "id": "database_usage",
+          "metric": "database_libs",
+          "weight": 0.5,
+          "mode": "cap",
+          "cap": 1
+        },
+        {
+          "id": "orm_models",
+          "metric": "orm_models",
+          "weight": 0.25,
+          "mode": "cap",
+          "cap": 3
+        },
+        {
+          "id": "safe_queries",
+          "metric": "sql_injection_findings",
+          "weight": 0.25,
+          "mode": "inverse",
+          "good": 0,
+          "bad": 2
+        }
+      ],
+      "improvement_actions": [
+        "Use an ORM or a driver with parameterised queries.",
+        "Never build SQL with string formatting; use placeholders."
+      ]
+    },
+    {
+      "code": "TESTING",
+      "name": "Software testing",
+      "area": "QUALITY",
+      "description": "Writes automated tests that run and pass.",
+      "signals": [
+        {
+          "id": "test_presence",
+          "metric": "test_functions",
+          "weight": 0.3,
+          "mode": "cap",
+          "cap": 10
+        },
+        {
+          "id": "assertions",
+          "metric": "assert_statements",
+          "weight": 0.15,
+          "mode": "cap",
+          "cap": 20
+        },
+        {
+          "id": "tests_executed",
+          "metric": "tests_executed",
+          "weight": 0.15,
+          "mode": "boolean"
+        },
+        {
+          "id": "tests_passing",
+          "metric": "tests_passed_ratio",
+          "weight": 0.4,
+          "mode": "ratio"
+        }
+      ],
+      "improvement_actions": [
+        "Add pytest unit tests for each public function.",
+        "Keep the test suite green; fix or remove failing tests."
+      ]
+    },
+    {
+      "code": "SECURITY",
+      "name": "Secure coding",
+      "area": "SECURITY",
+      "description": "Avoids dangerous patterns and handles secrets and errors safely.",
+      "signals": [
+        {
+          "id": "finding_density",
+          "metric": "security_risk_per_kloc",
+          "weight": 0.6,
+          "mode": "inverse",
+          "good": 0,
+          "bad": 10
+        },
+        {
+          "id": "high_severity",
+          "metric": "high_security_findings",
+          "weight": 0.25,
+          "mode": "inverse",
+          "good": 0,
+          "bad": 2
+        },
+        {
+          "id": "security_libraries",
+          "metric": "security_libs",
+          "weight": 0.15,
+          "mode": "cap",
+          "cap": 1
+        }
+      ],
+      "gating_metric": "loc",
+      "improvement_actions": [
+        "Remove eval/exec, pickle on untrusted data and shell=True subprocess calls.",
+        "Load secrets from the environment, never from source code.",
+        "Use parameterised SQL and yaml.safe_load."
+      ]
+    },
+    {
+      "code": "DEVOPS",
+      "name": "DevOps and delivery",
+      "area": "OPERATIONS",
+      "description": "Makes software reproducible to build, run and deliver.",
+      "signals": [
+        {
+          "id": "dependency_manifest",
+          "metric": "has_dependency_manifest",
+          "weight": 0.3,
+          "mode": "boolean"
+        },
+        {
+          "id": "containerisation",
+          "metric": "has_dockerfile",
+          "weight": 0.25,
+          "mode": "boolean"
+        },
+        {
+          "id": "continuous_integration",
+          "metric": "has_ci",
+          "weight": 0.3,
+          "mode": "boolean"
+        },
+        {
+          "id": "automation",
+          "metric": "has_task_runner",
+          "weight": 0.15,
+          "mode": "boolean"
+        }
+      ],
+      "improvement_actions": [
+        "Declare dependencies in pyproject.toml or requirements.txt.",
+        "Add a Dockerfile and a CI workflow that runs the tests."
+      ]
+    },
+    {
+      "code": "AI_ENG",
+      "name": "AI engineering",
+      "area": "AI",
+      "description": "Builds machine-learning or LLM-based components.",
+      "signals": [
+        {
+          "id": "ml_libraries",
+          "metric": "ml_libs",
+          "weight": 0.45,
+          "mode": "cap",
+          "cap": 1
+        },
+        {
+          "id": "llm_libraries",
+          "metric": "llm_libs",
+          "weight": 0.3,
+          "mode": "cap",
+          "cap": 1
+        },
+        {
+          "id": "data_tooling",
+          "metric": "data_libs",
+          "weight": 0.25,
+          "mode": "cap",
+          "cap": 2
+        }
+      ],
+      "improvement_actions": [
+        "Build and evaluate a model with scikit-learn or PyTorch.",
+        "Report evaluation metrics (precision, recall, F1) for ML components."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+$ uv run python scripts/inspect_onchain.py reports/demo-credential-package.tmp.json --forbid example.test Demo University Software Engineering demo-student
+# 2026-12-05T20:10:35Z
+tx 0xadc17dd67422c6de8df2abaa1943ad6f71b7a7693d1131ffb08f4420d847ab97 block 2 status 1
+from 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 to 0x5FbDB2315678afecb367f032d93F642f64180aa3
+calldata (68 bytes): a21f3c6ad7584cd9cc5377bb69343d8dd1721173c9d6538f8df353df066e8c5407fc573a7ee016aa39b3bdedfc9144353546d95733be03c4225a49f98fe5bad4dda70a85
+decoded: anchor(commitment=0xd7584cd9cc5377bb69343d8dd1721173c9d6538f8df353df066e8c5407fc573a, schemaHash=0x7ee016aa39b3bdedfc9144353546d95733be03c4225a49f98fe5bad4dda70a85)
+log: topics=['3c6aeef6417656c1a5e2f07be6890fe506eda4e93d64edbcc56cab7159ef2adf', 'd7584cd9cc5377bb69343d8dd1721173c9d6538f8df353df066e8c5407fc573a', '000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266'] data=0x7ee016aa39b3bdedfc9144353546d95733be03c4225a49f98fe5bad4dda70a85
+checked 13 forbidden values (subject DID, DID suffix, competency names, extra): none found
+# exit=0

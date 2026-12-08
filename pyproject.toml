@@ -1,0 +1,70 @@
+[project]
+name = "tuniskill-did"
+version = "0.1.0"
+description = "TuniSkill-DID (Track 06): skills-mismatch auditor and verifiable micro-credential platform"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "daphne>=4.2.3",
+    "django>=6.0,<6.1",
+    "djangorestframework>=3.18.3",
+    "djangorestframework-simplejwt>=5.5.1",
+    "drf-spectacular>=0.30.0",
+    "grpcio>=1.86.0",
+    "httpx>=0.29.0",
+    "langgraph>=1.2.25",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "mcp>=1.20,<2",
+    "plotly>=7.2.0",
+    "protobuf>=7.36.2",
+    "psycopg[binary]>=3.3.9",
+    "pydantic>=2.14.4",
+    "scikit-learn>=1.9.1",
+    "strawberry-graphql-django>=0.99.0",
+    "streamlit>=1.68.0",
+    "web3>=8.0.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "grpcio-tools>=1.86.0",
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.6",
+]
+evaluator = [
+    "grpcio>=1.86.0",
+    "protobuf>=7.36.2",
+    "pytest>=9.2.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["evaluator/generated", "data/evaluation_fixtures", "tests/fixtures/repos", "**/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "C4", "SIM"]
+ignore = ["S101", "S311", "B008", "SIM114"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S108", "S603", "S607"]
+"evaluator/security_analyzer.py" = ["S105"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = [".", "backend"]
+testpaths = ["backend", "evaluator/tests", "skills/tests", "agent/tests", "mcp_server/tests", "blockchain/tests", "dashboard/tests", "tests"]
+markers = [
+  "integration: needs live services (PostgreSQL, Anvil, evaluator container)",
+  "sandbox: needs a Linux evaluator runtime (run inside the evaluator container)",
+]
+addopts = "-ra --ignore=tests/fixtures/repos"
+
+[tool.ruff.lint.isort]
+known-first-party = ["accounts", "api", "competencies", "submissions", "workflows", "credentials", "config", "evaluator", "skills", "agent", "mcp_server", "blockchain", "dashboard", "scripts"]
+
+[tool.ruff.format]
+line-ending = "lf"

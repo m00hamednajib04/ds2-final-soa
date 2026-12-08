@@ -1,0 +1,284 @@
+{
+  "version": "1.0.0",
+  "notice": "Hand-labelled synthetic snippets. Metrics describe this corpus only.",
+  "cases": [
+    {
+      "id": "eval-call",
+      "code": "def f(x):\n    return eval(x)\n",
+      "expected": [
+        "TSK-S101"
+      ],
+      "note": ""
+    },
+    {
+      "id": "exec-call",
+      "code": "exec(open('a').read())\n",
+      "expected": [
+        "TSK-S102"
+      ],
+      "note": ""
+    },
+    {
+      "id": "pickle-loads",
+      "code": "import pickle\npickle.loads(data)\n",
+      "expected": [
+        "TSK-S103"
+      ],
+      "note": ""
+    },
+    {
+      "id": "marshal-load",
+      "code": "import marshal\nmarshal.load(fh)\n",
+      "expected": [
+        "TSK-S103"
+      ],
+      "note": ""
+    },
+    {
+      "id": "yaml-load",
+      "code": "import yaml\nyaml.load(text)\n",
+      "expected": [
+        "TSK-S104"
+      ],
+      "note": ""
+    },
+    {
+      "id": "yaml-unsafe-loader",
+      "code": "import yaml\nyaml.load(text, Loader=yaml.Loader)\n",
+      "expected": [
+        "TSK-S104"
+      ],
+      "note": ""
+    },
+    {
+      "id": "shell-true",
+      "code": "import subprocess\nsubprocess.run(cmd, shell=True)\n",
+      "expected": [
+        "TSK-S105"
+      ],
+      "note": ""
+    },
+    {
+      "id": "popen-shell",
+      "code": "from subprocess import Popen\nPopen(cmd, shell=True)\n",
+      "expected": [
+        "TSK-S105"
+      ],
+      "note": ""
+    },
+    {
+      "id": "os-system",
+      "code": "import os\nos.system('ls ' + d)\n",
+      "expected": [
+        "TSK-S106"
+      ],
+      "note": ""
+    },
+    {
+      "id": "hardcoded-password",
+      "code": "password = 'hunter2hunter2'\n",
+      "expected": [
+        "TSK-S107"
+      ],
+      "note": ""
+    },
+    {
+      "id": "hardcoded-kwarg",
+      "code": "connect(host='db', password='S3cretValue')\n",
+      "expected": [
+        "TSK-S107"
+      ],
+      "note": ""
+    },
+    {
+      "id": "hardcoded-dict",
+      "code": "cfg = {'api_key': 'abcd1234efgh'}\n",
+      "expected": [
+        "TSK-S107"
+      ],
+      "note": ""
+    },
+    {
+      "id": "sql-fstring",
+      "code": "cur.execute(f\"SELECT * FROM t WHERE id = {uid}\")\n",
+      "expected": [
+        "TSK-S108"
+      ],
+      "note": ""
+    },
+    {
+      "id": "sql-concat",
+      "code": "cur.execute('DELETE FROM t WHERE n = ' + name)\n",
+      "expected": [
+        "TSK-S108"
+      ],
+      "note": ""
+    },
+    {
+      "id": "sql-format-var",
+      "code": "q = 'SELECT * FROM t WHERE a = {}'.format(a)\ncur.execute(q)\n",
+      "expected": [
+        "TSK-S108"
+      ],
+      "note": ""
+    },
+    {
+      "id": "verify-false",
+      "code": "import requests\nrequests.get(u, verify=False)\n",
+      "expected": [
+        "TSK-S109"
+      ],
+      "note": ""
+    },
+    {
+      "id": "md5",
+      "code": "import hashlib\nhashlib.md5(pw).hexdigest()\n",
+      "expected": [
+        "TSK-S110"
+      ],
+      "note": ""
+    },
+    {
+      "id": "hashlib-new-sha1",
+      "code": "import hashlib\nhashlib.new('sha1', b)\n",
+      "expected": [
+        "TSK-S110"
+      ],
+      "note": ""
+    },
+    {
+      "id": "debug-true",
+      "code": "DEBUG = True\n",
+      "expected": [
+        "TSK-S111"
+      ],
+      "note": ""
+    },
+    {
+      "id": "mktemp",
+      "code": "import tempfile\nname = tempfile.mktemp()\n",
+      "expected": [
+        "TSK-S112"
+      ],
+      "note": ""
+    },
+    {
+      "id": "aws-key",
+      "code": "KEY_ID = 'AKIAIOSFODNN7EXAMPLE'\n",
+      "expected": [
+        "TSK-S113"
+      ],
+      "note": ""
+    },
+    {
+      "id": "private-key",
+      "code": "PEM = '''-----BEGIN RSA PRIVATE KEY-----\nMIIB'''\n",
+      "expected": [
+        "TSK-S113"
+      ],
+      "note": ""
+    },
+    {
+      "id": "safe-literal-eval",
+      "code": "import ast\nast.literal_eval(x)\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-yaml",
+      "code": "import yaml\nyaml.safe_load(t)\nyaml.load(t, Loader=yaml.SafeLoader)\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-subprocess",
+      "code": "import subprocess\nsubprocess.run(['ls', d], check=True)\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-sql-params",
+      "code": "cur.execute('SELECT * FROM t WHERE id = ?', (uid,))\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-env-secret",
+      "code": "import os\npassword = os.environ['DB_PASSWORD']\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-placeholder",
+      "code": "password = ''\ntoken = 'changeme'\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-sha256",
+      "code": "import hashlib\nhashlib.sha256(b).hexdigest()\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-md5-nonsecurity",
+      "code": "import hashlib\nhashlib.md5(b, usedforsecurity=False)\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-debug-env",
+      "code": "import os\nDEBUG = os.environ.get('DEBUG') == '1'\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-string-mentions",
+      "code": "doc = 'never call eval() or pickle.loads()'\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-json",
+      "code": "import json\njson.loads(s)\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "safe-format-nonsql",
+      "code": "msg = 'Hello {}'.format(name)\nlog.info(msg)\n",
+      "expected": [],
+      "note": ""
+    },
+    {
+      "id": "aliased-pickle",
+      "code": "from pickle import loads as decode\ndecode(blob)\n",
+      "expected": [
+        "TSK-S103"
+      ],
+      "note": "alias hides the call (expected false negative)"
+    },
+    {
+      "id": "getattr-system",
+      "code": "import os\ngetattr(os, 'system')(cmd)\n",
+      "expected": [
+        "TSK-S106"
+      ],
+      "note": "dynamic attribute (expected false negative)"
+    },
+    {
+      "id": "sql-via-helper",
+      "code": "def q(n):\n    return 'SELECT * FROM t WHERE n=%s' % n\ncur.execute(q(name))\n",
+      "expected": [
+        "TSK-S108"
+      ],
+      "note": "data flow across functions (expected false negative)"
+    },
+    {
+      "id": "token-identifier",
+      "code": "token = 'session-id-header-name'\n",
+      "expected": [],
+      "note": "identifier name looks like a secret (expected false positive)"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+$ uv run python scripts/build_contract.py
+# 2026-12-05T20:14:12Z
+No files changed, compilation skipped
+
+╭-------------------------+------------------+-------------------+--------------------+---------------------╮
+| Contract                | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++===========================================================================================================+
+| SkillCredentialRegistry | 1,561            | 1,698             | 23,015             | 47,454              |
+╰-------------------------+------------------+-------------------+--------------------+---------------------╯
+
+warning[missing-events-access-control]: `isIssuer` is changed without an event but is used for access control
+   ╭▸ contracts/SkillCredentialRegistry.sol:44:9
+   │
+44 │         isIssuer[issuer] = allowed;
+   │         ━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-events-access-control
+
+No files changed, compilation skipped
+
+Ran 10 tests for test/SkillCredentialRegistry.t.sol:SkillCredentialRegistryTest
+[PASS] test_AnchorAndVerify() (gas: 114833)
+[PASS] test_DeployerIsOwnerAndIssuer() (gas: 13078)
+[PASS] test_OwnerCanAuthorizeIssuer() (gas: 153188)
+[PASS] test_RevertWhen_DuplicateAnchor() (gas: 129350)
+[PASS] test_RevertWhen_NonOwnerSetsIssuer() (gas: 30549)
+[PASS] test_RevertWhen_NotIssuer() (gas: 33380)
+[PASS] test_RevertWhen_StrangerRevokes() (gas: 126936)
+[PASS] test_RevertWhen_ZeroCommitment() (gas: 32649)
+[PASS] test_Revoke() (gas: 166594)
+[PASS] test_UnknownCommitmentDoesNotExist() (gas: 10477)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 8.73ms (39.16ms CPU time)
+
+Ran 1 test suite in 18.65ms (8.73ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+wrote blockchain\artifacts\SkillCredentialRegistry.json
+# exit=0

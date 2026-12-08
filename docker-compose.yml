@@ -1,0 +1,185 @@
+name: tuniskill-ds2
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tuniskill}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tuniskill}
+      POSTGRES_DB: ${POSTGRES_DB:-tuniskill}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tuniskill} -d ${POSTGRES_DB:-tuniskill}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:latest
+    user: root  # needs to write the persisted chain state into the named volume
+    command: ["anvil --host 0.0.0.0 --port 8545 --chain-id 31337 --state /data/anvil-state.json --state-interval 5"]
+    ports: ["127.0.0.1:8546:8545"]
+    volumes: [anvil_state:/data]
+    healthcheck:
+      test: ["CMD", "cast", "chain-id", "--rpc-url", "http://127.0.0.1:8545"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  evaluator:
+    build: {context: ., dockerfile: docker/evaluator.Dockerfile}
+    image: tuniskill-ds2-evaluator:latest
+    init: true
+    restart: unless-stopped
+    networks: [eval_net]
+    <<: &evaluator_hardening
+      read_only: true
+      tmpfs: ["/tmp:rw,noexec,nosuid,size=512m"]
+      cap_drop: [ALL]
+      security_opt: ["no-new-privileges:true"]
+      mem_limit: 1536m
+      cpus: 1.5
+      pids_limit: 256
+      environment:
+        EVALUATOR_WORKERS: "2"
+
+  # Development/test only: same hardened image, port published on localhost so host-side
+  # integration tests can reach a real Linux sandbox. Start with: docker compose --profile dev up -d
+  evaluator-dev:
+    image: tuniskill-ds2-evaluator:latest
+    build: {context: ., dockerfile: docker/evaluator.Dockerfile}
+    profiles: [dev]
+    ports: ["127.0.0.1:50052:50051"]
+    <<: *evaluator_hardening
+
+  # ---------------------------------------------------------------- application services
+  # One-shot: deploys SkillCredentialRegistry (idempotent) and writes /deployments/local.json
+  deployer:
+    image: tuniskill-ds2-app:latest
+    build: {context: ., dockerfile: docker/app.Dockerfile}
+    command: ["python", "scripts/deploy_contract.py"]
+    environment:
+      ANVIL_RPC_URL: http://anvil:8545
+      ISSUER_PRIVATE_KEY: ${ISSUER_PRIVATE_KEY:-0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80}
+      CONTRACT_DEPLOYMENT_FILE: /deployments/local.json
+    volumes: [deployments:/deployments]
+    depends_on:
+      anvil: {condition: service_healthy}
+    restart: "no"
+
+  backend:
+    image: tuniskill-ds2-app:latest
+    mem_limit: 1024m
+    command:
+      - sh
+      - -c
+      - >-
+        python backend/manage.py migrate --noinput &&
+        python backend/manage.py load_competency_dataset &&
+        python backend/manage.py create_service_users &&
+        exec daphne -b 0.0.0.0 -p 8000 config.asgi:application
+    environment: &app_env
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-compose-dev-only-change-me-0123456789abcdef012345}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-0}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tuniskill}:${POSTGRES_PASSWORD:-tuniskill}@db:5432/${POSTGRES_DB:-tuniskill}
+      ANVIL_RPC_URL: http://anvil:8545
+      CONTRACT_DEPLOYMENT_FILE: /deployments/local.json
+      MCP_SERVER_URL: http://mcp:8765/mcp
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-tuniskill-internal-mcp-token-change-me}
+      GIT_ALLOWED_HOSTS: ${GIT_ALLOWED_HOSTS:-github.com,gitlab.com,bitbucket.org}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://n8n:5678/webhook/tuniskill-event}
+      REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:-reviewer-demo-pass}
+      AGENT_SERVICE_PASSWORD: ${AGENT_SERVICE_PASSWORD:-agent-demo-pass}
+      MEDIA_ROOT: /app/media
+    ports: ["127.0.0.1:8001:8000"]
+    volumes: [media:/app/media, deployments:/deployments:ro]
+    depends_on:
+      db: {condition: service_healthy}
+      deployer: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 10s
+
+  # Drives LangGraph threads from the database queue (no Celery/Redis needed).
+  worker:
+    image: tuniskill-ds2-app:latest
+    command: ["python", "backend/manage.py", "run_workflow_worker"]
+    environment: *app_env
+    volumes: [media:/app/media:ro, deployments:/deployments:ro]
+    depends_on:
+      backend: {condition: service_healthy}
+      mcp: {condition: service_healthy}
+    restart: unless-stopped
+
+  # SkillGraphMCP: the only app service on eval_net (talks gRPC to the evaluator) and the
+  # only one holding the issuer key.
+  mcp:
+    image: tuniskill-ds2-app:latest
+    command: ["python", "-m", "mcp_server.server", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8765"]
+    environment:
+      EVALUATOR_GRPC_TARGET: evaluator:50051
+      ANVIL_RPC_URL: http://anvil:8545
+      CONTRACT_DEPLOYMENT_FILE: /deployments/local.json
+      ISSUER_PRIVATE_KEY: ${ISSUER_PRIVATE_KEY:-0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-tuniskill-internal-mcp-token-change-me}
+      MCP_ALLOWED_HOSTS: mcp:8765,localhost:8765,127.0.0.1:8765
+    networks: [default, eval_net]
+    ports: ["127.0.0.1:8765:8765"]
+    volumes: [deployments:/deployments:ro]
+    depends_on:
+      evaluator: {condition: service_healthy}
+      deployer: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8765), 2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  dashboard:
+    image: tuniskill-ds2-app:latest
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    environment:
+      API_BASE_URL: http://backend:8000
+    ports: ["127.0.0.1:8502:8501"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  # Boundary automation (n8n): receives event IDs only (no PII).
+  n8n:
+    image: n8nio/n8n:latest
+    ports: ["127.0.0.1:5679:5678"]
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: Africa/Tunis
+    volumes: [n8n_data:/home/node/.n8n, ./workflows:/home/node/.n8n/workflows:ro]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+networks:
+  eval_net:
+    internal: true
+
+volumes:
+  pgdata:
+  anvil_state:
+  deployments:
+  media:
+  n8n_data:

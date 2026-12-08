@@ -1,0 +1,40 @@
+# secrets & env
+.env
+*.pem
+*.key
+secrets/
+# python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+# build / generated artifacts
+build/
+dist/
+blockchain/out/
+blockchain/cache/
+blockchain/deployments/*.json
+!blockchain/deployments/.gitkeep
+# local data
+*.sqlite3
+media/
+staticfiles/
+# evaluation sandbox / temporary clones
+.sandbox/
+tmp/
+repo_clones/
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+# test outputs & archives
+htmlcov/
+.coverage
+reports/*.tmp.json
+!reports/.gitkeep
+*.zip

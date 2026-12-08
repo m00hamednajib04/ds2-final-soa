@@ -1,0 +1,192 @@
+%% TuniSkill-DID Track 06 — UML class diagram (Django domain model + skills)
+classDiagram
+    direction LR
+
+    class User {
+        +username
+        +email (unique)
+        +role : Role
+    }
+    class Role {
+        <<enumeration>>
+        STUDENT
+        EMPLOYER
+        REVIEWER
+        AGENT_SERVICE
+    }
+    class StudentProfile {
+        +did : did:tuniskill:hex32 (unique)
+        +university
+        +program
+        +graduation_year
+    }
+    class EmployerProfile {
+        +company_name
+        +sector
+        +market : TN|EU
+    }
+    class ProjectSubmission {
+        +public_id : UUID
+        +title
+        +source_type : GIT|ZIP
+        +repository_url
+        +git_ref
+        +archive
+        +archive_sha256
+        +status : SubmissionStatus
+    }
+    class EvaluationRun {
+        +attempt
+        +status : RunStatus
+        +analyzer_version
+        +taxonomy_version
+        +dataset_version
+        +archive_sha256
+        +report_digest
+        +metrics : JSON
+        +test_summary : JSON
+        +anomaly : JSON
+        +report : JSON
+    }
+    class ArchitectureFinding {
+        +rule_id
+        +category
+        +severity
+        +file_path
+        +line
+        +description
+        +evidence
+        +remediation
+    }
+    class MentorFeedback {
+        +rating 1..5
+        +comment
+    }
+    class Competency {
+        +code
+        +name
+        +area
+        +taxonomy_version
+    }
+    class JobMarketProfile {
+        +code
+        +title
+        +market : TN|EU
+        +category
+        +isco_group
+        +dataset_version
+    }
+    class JobRequirement {
+        +required_level 1..5
+        +weight
+    }
+    class CompetencyAssessment {
+        +score 0..100
+        +level 0..5
+        +explanation : signal contributions
+    }
+    class JobAlignment {
+        +alignment_score
+        +covered_requirements
+        +total_requirements
+    }
+    class SkillGap {
+        +required_level
+        +demonstrated_level
+        +severity : MINOR|MAJOR|CRITICAL
+        +priority
+        +explanation
+        +recommendations
+    }
+    class AgentExecution {
+        +thread_id : UUID (LangGraph thread)
+        +status : ExecutionStatus
+        +current_node
+        +llm_provider
+        +approval_status
+        +approval_comment
+        +final_report : JSON
+        +locked_by
+    }
+    class AgentTraceEvent {
+        +seq
+        +node
+        +event_type : node|mcp_call|interrupt
+        +payload : JSON
+    }
+    class DefenseQuestion {
+        +order
+        +question
+        +rationale
+        +evidence_ref
+        +source : LLM|FALLBACK
+    }
+    class VerifiableCredential {
+        +credential_id : urn:uuid
+        +issuer_did : did:pkh
+        +subject_did : did:tuniskill
+        +credential_type
+        +document : VC JSON
+        +commitment : bytes32
+        -salt : bytes32 (holder only)
+        +status : ISSUED|REVOKED
+    }
+    class BlockchainReceipt {
+        +tx_hash
+        +block_number
+        +chain_id
+        +contract_address
+        +gas_used
+        +status
+    }
+
+    User "1" -- "0..1" StudentProfile
+    User "1" -- "0..1" EmployerProfile
+    User ..> Role
+    StudentProfile "1" -- "*" ProjectSubmission
+    ProjectSubmission "1" -- "*" EvaluationRun : attempts
+    EvaluationRun "1" -- "*" ArchitectureFinding
+    EvaluationRun "1" -- "*" MentorFeedback
+    User "1" -- "*" MentorFeedback : author (REVIEWER)
+    EvaluationRun "1" -- "*" CompetencyAssessment
+    CompetencyAssessment "*" -- "1" Competency
+    JobMarketProfile "1" -- "*" JobRequirement
+    JobRequirement "*" -- "1" Competency
+    EvaluationRun "1" -- "*" JobAlignment
+    JobAlignment "*" -- "1" JobMarketProfile
+    EvaluationRun "1" -- "*" SkillGap
+    SkillGap "*" -- "1" JobMarketProfile
+    SkillGap "*" -- "1" Competency
+    EvaluationRun "1" -- "1" AgentExecution
+    AgentExecution "1" -- "*" AgentTraceEvent
+    AgentExecution "1" -- "*" DefenseQuestion
+    User "0..1" -- "*" AgentExecution : approved_by
+    EvaluationRun "1" -- "0..1" VerifiableCredential
+    StudentProfile "1" -- "*" VerifiableCredential
+    VerifiableCredential "1" -- "1" BlockchainReceipt
+
+    class Skill~In, Out~ {
+        <<abstract>>
+        +name
+        +description
+        +run(payload) Out
+        #execute(In) Out
+    }
+    class PythonASTArchitectureAuditorSkill {
+        +execute(AuditInput) AuditOutput
+    }
+    class JobMarketSkillGapAnalyzerSkill {
+        +execute(GapInput) GapOutput
+    }
+    class W3CVerifiableCredentialMinterSkill {
+        +execute(CredentialRequest) PrepareOutput
+        +issue(IssueRequest) IssueOutput
+        +verify(credential, salt) VerifyOutput
+    }
+    Skill <|-- PythonASTArchitectureAuditorSkill
+    Skill <|-- JobMarketSkillGapAnalyzerSkill
+    Skill <|-- W3CVerifiableCredentialMinterSkill
+    PythonASTArchitectureAuditorSkill ..> EvaluatorClient : gRPC
+    W3CVerifiableCredentialMinterSkill ..> RegistryClient : web3.py
+    class EvaluatorClient
+    class RegistryClient

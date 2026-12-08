@@ -1,0 +1,63 @@
+%% TuniSkill-DID Track 06 — UML sequence diagram: submission → evaluation → approval → credential
+sequenceDiagram
+    autonumber
+    actor S as Student (dashboard)
+    participant API as Django API (Daphne)
+    participant DB as PostgreSQL
+    participant W as Worker (LangGraph)
+    participant M as SkillGraphMCP
+    participant EV as Evaluator (gRPC, sandbox)
+    participant C as Anvil · SkillCredentialRegistry
+    actor R as Reviewer
+    actor E as Employer
+
+    S->>API: POST /api/v1/submissions/ (JWT, ZIP or https Git URL)
+    API->>API: validate archive (size, members, traversal, symlinks) / URL
+    API->>DB: ProjectSubmission, EvaluationRun, AgentExecution(QUEUED)
+    API-->>S: 201 {public_id, execution_id}
+    S->>API: GET /executions/{id}/events/ (SSE)
+    W->>DB: claim QUEUED (FOR UPDATE SKIP LOCKED)
+    Note over W: start_thread(thread_id) with PostgresSaver
+    W->>W: intake
+    W->>M: tools/call audit_repository(archive_b64)
+    M->>EV: SubmitEvaluation(archive, sha256)
+    EV-->>M: job_id, JOB_STATE_QUEUED
+    EV->>EV: safe extract → AST + security rules → pytest in rlimit sandbox
+    M->>EV: GetEvaluationStatus (poll) / GetEvaluationResult
+    EV-->>M: report_json + report_digest
+    M-->>W: findings, metrics, competency scores
+    W->>M: resources/read skillgraph://competencies
+    W->>W: extract_competencies + IsolationForest anomaly check
+    W->>M: resources/read skillgraph://job-profiles
+    W->>M: tools/call analyze_skill_gaps
+    M-->>W: alignments, gaps, learning plan
+    loop correction loop (≤ 3 revisions)
+        W->>W: generate_defense_questions (Groq/Ollama or fallback)
+        W->>W: review_defense_questions (deterministic checks)
+    end
+    W->>M: tools/call prepare_verifiable_credential
+    M-->>W: eligibility checks
+    W->>DB: trace events, findings, assessments, gaps, questions
+    API-->>S: SSE trace events (node, mcp_call, interrupt)
+    alt eligible
+        W->>W: human_approval → interrupt() (state checkpointed)
+        W->>DB: AgentExecution AWAITING_APPROVAL
+        R->>API: POST /executions/{id}/approval/ {APPROVE}
+        API->>DB: RESUME_REQUESTED
+        W->>DB: claim, resume thread (Command(resume=decision))
+        W->>M: tools/call issue_verifiable_credential
+        M->>M: sign VC (EIP-191, did:pkh issuer), salt, commitment
+        M->>C: anchor(commitment, schemaHash)
+        C-->>M: receipt (tx hash, block)
+        M-->>W: credential, salt, receipt
+        W->>DB: VerifiableCredential + BlockchainReceipt
+    else not eligible / rejected
+        W->>W: final_report (NOT_ELIGIBLE / REJECTED)
+    end
+    W->>DB: final report, status COMPLETED
+    API-->>S: SSE end
+    S->>API: GET /credentials/ (holder receives document + salt)
+    S-->>E: shares {credential, salt}
+    E->>API: POST /credentials/verify/ (no account needed)
+    API->>C: verify(commitment)
+    API-->>E: structure ✓ signature ✓ anchored ✓ not revoked ✓

@@ -1,0 +1,41 @@
+$ uv run python scripts/verify_credential.py reports/demo-credential-package.tmp.json
+# 2026-12-05T20:10:30Z
+{
+  "valid": true,
+  "structure_valid": true,
+  "signature_valid": true,
+  "commitment": "0xd7584cd9cc5377bb69343d8dd1721173c9d6538f8df353df066e8c5407fc573a",
+  "onchain": {
+    "exists": true,
+    "issuer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "issued_at": 1796501395,
+    "revoked": false,
+    "schema_hash": "0x7ee016aa39b3bdedfc9144353546d95733be03c4225a49f98fe5bad4dda70a85",
+    "chain_id": 31337,
+    "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+  },
+  "errors": []
+}
+# exit=0
+$ uv run python scripts/verify_credential.py reports/evidence/tampered.tmp.json
+# 2026-12-05T20:10:41Z
+{
+  "valid": false,
+  "structure_valid": true,
+  "signature_valid": false,
+  "commitment": "0x1eb31c6cffeaacb21676f5ba7b2c5cee25c20775f8a7a429d22d4b4e872686ca",
+  "onchain": {
+    "exists": false,
+    "issuer": "0x0000000000000000000000000000000000000000",
+    "issued_at": 0,
+    "revoked": false,
+    "schema_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "chain_id": 31337,
+    "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+  },
+  "errors": [
+    "signature does not match issuer DID",
+    "commitment not found on-chain (tampered credential or wrong salt)"
+  ]
+}
+# exit=1

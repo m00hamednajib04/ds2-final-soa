@@ -1,0 +1,18 @@
+$ docker compose exec -T db psql -U tuniskill -d tuniskill -c select count(distinct thread_id) as threads, count(*) as checkpoints from checkpoints;
+# 2026-12-05T20:10:47Z
+ threads | checkpoints 
+---------+-------------
+       3 |          33
+(1 row)
+
+# exit=0
+$ docker compose exec -T db psql -U tuniskill -d tuniskill -c select e.id, e.status, e.approval_status, count(c.*) as checkpoints from workflows_agentexecution e join checkpoints c on c.thread_id = e.thread_id::text group by e.id order by e.id;
+# 2026-12-05T20:10:51Z
+ id |  status   | approval_status | checkpoints 
+----+-----------+-----------------+-------------
+  1 | COMPLETED | APPROVED        |          12
+  2 | COMPLETED | NOT_REQUIRED    |          10
+  3 | COMPLETED | REJECTED        |          11
+(3 rows)
+
+# exit=0

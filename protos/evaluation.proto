@@ -1,0 +1,93 @@
+// TuniSkill-DID evaluation contract (proto3).
+// The evaluator runs in an isolated container; Django never executes student code.
+syntax = "proto3";
+
+package tuniskill.evaluation.v1;
+
+service EvaluationService {
+  // Queue an archive for static analysis and sandboxed test execution.
+  rpc SubmitEvaluation(SubmitEvaluationRequest) returns (SubmitEvaluationResponse);
+  // Poll job progress.
+  rpc GetEvaluationStatus(GetEvaluationStatusRequest) returns (EvaluationStatus);
+  // Fetch the structured result of a finished job.
+  rpc GetEvaluationResult(GetEvaluationResultRequest) returns (EvaluationResult);
+}
+
+enum JobState {
+  JOB_STATE_UNSPECIFIED = 0;
+  JOB_STATE_QUEUED = 1;
+  JOB_STATE_RUNNING = 2;
+  JOB_STATE_COMPLETED = 3;
+  JOB_STATE_FAILED = 4;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_INFO = 1;
+  SEVERITY_LOW = 2;
+  SEVERITY_MEDIUM = 3;
+  SEVERITY_HIGH = 4;
+}
+
+message SubmitEvaluationRequest {
+  string submission_ref = 1;        // opaque caller reference (no PII)
+  bytes archive = 2;                // ZIP bytes, max 10 MiB
+  string archive_sha256 = 3;        // integrity check, hex
+  bool run_tests = 4;
+  uint32 test_timeout_seconds = 5;  // 0 = server default
+}
+
+message SubmitEvaluationResponse {
+  string job_id = 1;
+  JobState state = 2;
+}
+
+message GetEvaluationStatusRequest {
+  string job_id = 1;
+}
+
+message EvaluationStatus {
+  string job_id = 1;
+  JobState state = 2;
+  string stage = 3;   // extracting | static_analysis | security_analysis | testing | done
+  string error = 4;
+}
+
+message GetEvaluationResultRequest {
+  string job_id = 1;
+}
+
+message Finding {
+  string rule_id = 1;
+  string category = 2;   // ARCHITECTURE | SECURITY | TESTING | COMPLEXITY | SYNTAX
+  Severity severity = 3;
+  string file_path = 4;
+  uint32 line = 5;
+  string description = 6;
+  string evidence = 7;
+  string remediation = 8;
+}
+
+message TestSummary {
+  string status = 1;     // PASSED | FAILED | ERROR | NO_TESTS | TIMEOUT | SKIPPED
+  uint32 collected = 2;
+  uint32 passed = 3;
+  uint32 failed = 4;
+  uint32 errors = 5;
+  uint32 skipped = 6;
+  double duration_seconds = 7;
+  string output_tail = 8;
+}
+
+message EvaluationResult {
+  string job_id = 1;
+  JobState state = 2;
+  string analyzer_version = 3;
+  string archive_sha256 = 4;
+  string report_digest = 5;          // SHA-256 of the deterministic part of the report
+  map<string, double> metrics = 6;
+  repeated Finding findings = 7;
+  TestSummary tests = 8;
+  string report_json = 9;            // full structured report (imports, frameworks, modules)
+  string error = 10;
+}

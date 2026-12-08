@@ -1,0 +1,110 @@
+{
+  "name": "TuniSkill-DID Track 06 Boundary Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 6 }]
+        }
+      },
+      "id": "cron-github-sync",
+      "name": "Scheduled GitHub Repository Sync",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [180, 180]
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/BilelBilelBilelBilel/DS2_SOA",
+        "method": "GET",
+        "options": {}
+      },
+      "id": "http-github-meta",
+      "name": "Fetch GitHub Repo Metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 180]
+    },
+    {
+      "parameters": {
+        "url": "http://backend:8000/api/v1/submissions/",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Scheduled Audit: ' + ($json.name || 'repo'), repository_url: $json.html_url || 'https://github.com/BilelBilelBilelBilel/DS2_SOA' }) }}",
+        "options": {}
+      },
+      "id": "http-django-submit",
+      "name": "Submit Repository to Django REST",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 180]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tuniskill-event",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-django-outbound",
+      "name": "Receive Django Outbound Event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 420]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.event || $json.event }}",
+              "operation": "equals",
+              "value2": "credential.issued"
+            }
+          ]
+        }
+      },
+      "id": "if-credential-issued",
+      "name": "Route Credential Issued vs Review",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [420, 420]
+    },
+    {
+      "parameters": {},
+      "id": "noop-notify-student",
+      "name": "Dispatch Student VC Receipt Notification",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [680, 340]
+    },
+    {
+      "parameters": {},
+      "id": "noop-notify-reviewer",
+      "name": "Dispatch Reviewer Escalation Alert",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [680, 500]
+    }
+  ],
+  "connections": {
+    "Scheduled GitHub Repository Sync": {
+      "main": [[{ "node": "Fetch GitHub Repo Metadata", "type": "main", "index": 0 }]]
+    },
+    "Fetch GitHub Repo Metadata": {
+      "main": [[{ "node": "Submit Repository to Django REST", "type": "main", "index": 0 }]]
+    },
+    "Receive Django Outbound Event": {
+      "main": [[{ "node": "Route Credential Issued vs Review", "type": "main", "index": 0 }]]
+    },
+    "Route Credential Issued vs Review": {
+      "main": [
+        [{ "node": "Dispatch Student VC Receipt Notification", "type": "main", "index": 0 }],
+        [{ "node": "Dispatch Reviewer Escalation Alert", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

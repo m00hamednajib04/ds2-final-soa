@@ -1,0 +1,45 @@
+$ uv run python scripts/demo_flow.py --repo good_library
+# 2026-12-05T20:09:40Z
+student DID: did:tuniskill:c68d7f9bd1a80295c72063a32a1f26f5
+
+submitted e8f34f23-d3f5-40d2-aaed-398652b714d1 -> execution 1 (live SSE):
+  [  1] intake                       submission e8f34f23-d3f5-40d2-aaed-398652b714d1 accepted
+  [  2] evaluate_repository          0 findings, tests PASSED
+  [  3] evaluate_repository          MCP tool audit_repository (2191.2 ms)
+  [  4] extract_competencies         top: OOP=87, DEVOPS=85, PY_CORE=76
+  [  5] extract_competencies         MCP resource skillgraph://competencies (40.5 ms)
+  [  6] analyze_skill_gaps           best match EU-GRAD-SWE 100.0%, 7 gaps
+  [  7] analyze_skill_gaps           MCP resource skillgraph://job-profiles (74.7 ms)
+  [  8] analyze_skill_gaps           MCP tool analyze_skill_gaps (59.9 ms)
+  [  9] generate_defense_questions   5 questions from FALLBACK
+  [ 10] review_defense_questions     approved
+  [ 11] check_eligibility            eligible
+  [ 12] check_eligibility            MCP tool prepare_verifiable_credential (126.4 ms)
+  [ 13] human_approval               paused: awaiting reviewer approval
+-> AWAITING_APPROVAL
+
+measured: tests PASSED, 0 findings, anomaly=False
+  OOP       level 5  score 86.91
+  DEVOPS    level 5  score 85.00
+  PY_CORE   level 4  score 76.26
+  TESTING   level 4  score 70.75
+  DB_ENG    level 3  score 59.25
+  best job profile: EU-GRAD-SWE 100.00%
+  7 skill gaps, 5 defense questions
+
+reviewer APPROVE -> worker resumes the checkpointed thread:
+  [ 14] human_approval               reviewer decision APPROVE
+  [ 15] issue_credential             anchored in block 2
+  [ 16] issue_credential             MCP tool issue_verifiable_credential (224.9 ms)
+  [ 17] final_report                 workflow finished: COMPLETED
+-> COMPLETED
+
+credential urn:uuid:a17f8690-2c3d-47f1-bdb8-288ee340539b
+  anchored: block 2, tx 0xadc17dd67422c6de8df2abaa1943ad6f71b7a7693d1131ffb08f4420d847ab97
+  commitment 0xd7584cd9cc5377bb69343d8dd1721173c9d6538f8df353df066e8c5407fc573a
+  holder package written to reports\demo-credential-package.tmp.json
+
+employer verification: valid=True errors=[]
+tampered copy:         valid=False errors=['signature does not match issuer DID', 'commitment not found on-chain (tampered credential or wrong salt)']
+talent search sees 1 credentialed (pseudonymous) candidates
+# exit=0

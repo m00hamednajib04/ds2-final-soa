@@ -1,0 +1,16 @@
+$ uv run ruff check .
+# 2026-12-05T20:14:18Z
+All checks passed!
+# exit=0
+$ uv run ruff format --check .
+# 2026-12-05T20:14:18Z
+162 files already formatted
+# exit=0
+$ uv run python scripts/generate_proto.py --check
+# 2026-12-05T20:14:19Z
+generated gRPC stubs are up to date
+# exit=0
+$ uv run python scripts/build_contract.py --check
+# 2026-12-05T20:14:19Z
+contract artifact is up to date
+# exit=0

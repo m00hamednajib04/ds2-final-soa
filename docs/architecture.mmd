@@ -1,0 +1,35 @@
+%% TuniSkill-DID Track 06 — deployment / system architecture (docker-compose.yml)
+flowchart LR
+    subgraph users[Users]
+        S[Student]
+        E[Employer]
+        R[Reviewer / Agent service]
+    end
+
+    subgraph default_net["Docker network: default"]
+        DASH["dashboard<br/>Streamlit + Plotly<br/>:8502"]
+        API["backend<br/>Django 6 on Daphne (ASGI)<br/>REST · GraphQL · SSE<br/>:8001"]
+        WORKER["worker<br/>run_workflow_worker<br/>LangGraph StateGraph"]
+        DB[("db<br/>PostgreSQL 16<br/>domain tables +<br/>LangGraph checkpoints")]
+        CHAIN["anvil<br/>chain 31337<br/>SkillCredentialRegistry"]
+        DEPLOY["deployer<br/>(one-shot)"]
+        N8N["n8n (optional profile)"]
+    end
+
+    subgraph eval_net["Docker network: eval_net (internal, no internet)"]
+        MCP["mcp<br/>SkillGraphMCP (FastMCP)<br/>3 skills · issuer key"]
+        EVAL["evaluator<br/>gRPC :50051<br/>non-root · read-only rootfs<br/>cap_drop ALL · rlimits"]
+    end
+
+    S & E & R -->|browser| DASH
+    DASH -->|REST + JWT, SSE| API
+    E -->|"POST /credentials/verify/ (public)"| API
+    API -->|ORM| DB
+    WORKER -->|"claim job: SELECT … FOR UPDATE SKIP LOCKED"| DB
+    WORKER -->|"checkpoints (PostgresSaver)"| DB
+    WORKER -->|"MCP streamable HTTP<br/>resources + tools"| MCP
+    MCP -->|"gRPC proto3<br/>SubmitEvaluation / GetStatus / GetResult"| EVAL
+    MCP -->|"JSON-RPC (web3.py)<br/>anchor / verify"| CHAIN
+    API -->|"verify (read-only, no key)"| CHAIN
+    DEPLOY -->|deploy contract| CHAIN
+    WORKER -.->|"webhook: ids only"| N8N

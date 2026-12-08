@@ -1,0 +1,31 @@
+$ uv run python scripts/demo_flow.py --repo vulnerable_app
+# 2026-12-05T20:10:00Z
+student DID: did:tuniskill:f5b7ddba8794b7b83377f67a9939ee67
+
+submitted ee128f8e-f0c4-433e-8e44-2c2c27240579 -> execution 2 (live SSE):
+  [  1] intake                       submission ee128f8e-f0c4-433e-8e44-2c2c27240579 accepted
+  [  2] evaluate_repository          18 findings, tests FAILED
+  [  3] evaluate_repository          MCP tool audit_repository (2368.4 ms)
+  [  4] extract_competencies         top: DB_ENG=54, TESTING=52, SW_ARCH=34
+  [  5] extract_competencies         MCP resource skillgraph://competencies (42.4 ms)
+  [  6] analyze_skill_gaps           best match TN-QA-AUTOMATION 68.8%, 30 gaps
+  [  7] analyze_skill_gaps           MCP resource skillgraph://job-profiles (69.3 ms)
+  [  8] analyze_skill_gaps           MCP tool analyze_skill_gaps (83.8 ms)
+  [  9] generate_defense_questions   7 questions from FALLBACK
+  [ 10] review_defense_questions     approved
+  [ 11] check_eligibility            not eligible: no_syntax_errors, no_high_security_findings, tests_pass
+  [ 12] check_eligibility            MCP tool prepare_verifiable_credential (106.5 ms)
+  [ 13] final_report                 workflow finished: NOT_ELIGIBLE
+-> COMPLETED
+
+measured: tests FAILED, 18 findings, anomaly=True
+  DB_ENG    level 3  score 54.00
+  TESTING   level 3  score 52.17
+  SW_ARCH   level 2  score 34.40
+  PY_CORE   level 2  score 31.02
+  SECURITY  level 1  score 15.00
+  best job profile: TN-QA-AUTOMATION 68.75%
+  30 skill gaps, 7 defense questions
+
+not eligible for a credential: workflow ended without the approval gate
+# exit=0

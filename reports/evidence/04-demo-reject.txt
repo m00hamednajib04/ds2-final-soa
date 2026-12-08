@@ -1,0 +1,34 @@
+$ uv run python scripts/demo_flow.py --reject
+# 2026-12-05T20:10:13Z
+student DID: did:tuniskill:a50746761f2f17f96e8dac0ef07474dc
+
+submitted 521b94ee-0838-4736-bb56-da080f19bb16 -> execution 3 (live SSE):
+  [  1] intake                       submission 521b94ee-0838-4736-bb56-da080f19bb16 accepted
+  [  2] evaluate_repository          0 findings, tests PASSED
+  [  3] evaluate_repository          MCP tool audit_repository (2901.5 ms)
+  [  4] extract_competencies         top: OOP=87, DEVOPS=85, PY_CORE=76
+  [  5] extract_competencies         MCP resource skillgraph://competencies (97.3 ms)
+  [  6] analyze_skill_gaps           best match EU-GRAD-SWE 100.0%, 7 gaps
+  [  7] analyze_skill_gaps           MCP resource skillgraph://job-profiles (83.2 ms)
+  [  8] analyze_skill_gaps           MCP tool analyze_skill_gaps (61.1 ms)
+  [  9] generate_defense_questions   5 questions from FALLBACK
+  [ 10] review_defense_questions     approved
+  [ 11] check_eligibility            eligible
+  [ 12] check_eligibility            MCP tool prepare_verifiable_credential (92.6 ms)
+  [ 13] human_approval               paused: awaiting reviewer approval
+-> AWAITING_APPROVAL
+
+measured: tests PASSED, 0 findings, anomaly=False
+  OOP       level 5  score 86.91
+  DEVOPS    level 5  score 85.00
+  PY_CORE   level 4  score 76.26
+  TESTING   level 4  score 70.75
+  DB_ENG    level 3  score 59.25
+  best job profile: EU-GRAD-SWE 100.00%
+  7 skill gaps, 5 defense questions
+
+reviewer REJECT -> worker resumes the checkpointed thread:
+  [ 14] human_approval               reviewer decision REJECT
+  [ 15] final_report                 workflow finished: REJECTED
+-> COMPLETED
+# exit=0
