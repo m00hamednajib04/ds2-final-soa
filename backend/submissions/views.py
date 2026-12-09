@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Role
 from accounts.permissions import IsReviewer, IsReviewerOrAgent, roles
+from agent.llm import evaluate_oral_answer, transcribe_audio_bytes
 from submissions.models import EvaluationRun, ProjectSubmission
 from submissions.serializers import (
     EvaluationReportSerializer,
@@ -156,3 +157,76 @@ class MentorFeedbackView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(evaluation_run=self.get_run(), author=self.request.user)
+
+
+def _build_oral_evidence_summary(run: EvaluationRun) -> str:
+    parts: list[str] = []
+    if run.test_summary:
+        parts.append(f"test_summary={run.test_summary}")
+    for assessment in run.assessments.select_related("competency").all()[:10]:
+        parts.append(
+            f"{assessment.competency.code} ({assessment.competency.name}): "
+            f"score={assessment.score}, level={assessment.level}"
+        )
+    for finding in run.findings.all()[:8]:
+        parts.append(f"finding {finding.file_path}:{finding.line}")
+    for gap in run.skill_gaps.select_related("job_profile", "competency").all()[:6]:
+        parts.append(f"gap {gap.job_profile.code}/{gap.competency.code} severity={gap.severity}")
+    return "\n".join(parts) or "No measured findings or competency assessments recorded yet."
+
+
+class OralDefenseRespondView(generics.GenericAPIView):
+    """Transcribe (via Groq Whisper when enabled) and grade a spoken oral-defense answer."""
+
+    permission_classes = [CanSeeSubmissions]
+    serializer_class = None
+
+    def post(self, request, run_id: int):
+        run = get_object_or_404(runs_visible_to(request.user), pk=run_id)
+        question = str(request.data.get("question", "")).strip()
+        if not question:
+            execution = getattr(run, "execution", None)
+            first_q = execution.defense_questions.first() if execution is not None else None
+            question = (
+                first_q.question
+                if first_q is not None
+                else "Explain the architecture and test evidence of your submitted project."
+            )
+
+        transcript = str(request.data.get("transcript", "")).strip()
+        stt_source = "TEXT_INPUT"
+        stt_error = ""
+        audio_file = request.FILES.get("audio")
+        if audio_file is not None and not transcript:
+            stt = transcribe_audio_bytes(
+                audio_file.read(),
+                getattr(audio_file, "name", "answer.wav"),
+            )
+            transcript = stt["transcript"]
+            stt_source = stt["source"]
+            stt_error = stt["error"]
+
+        if not transcript:
+            return Response(
+                {
+                    "detail": stt_error or "Provide a recorded audio answer or text transcript.",
+                    "stt_source": stt_source,
+                },
+                status=400,
+            )
+
+        evidence_summary = _build_oral_evidence_summary(run)
+        result = evaluate_oral_answer(question, transcript, evidence_summary)
+        return Response(
+            {
+                "run_id": run.id,
+                "question": question,
+                "transcript": transcript,
+                "stt_source": stt_source,
+                "score_0_100": result.score_0_100,
+                "verdict": result.verdict,
+                "spoken_feedback": result.spoken_feedback,
+                "follow_up_question": result.follow_up_question,
+                "evaluator_source": result.source,
+            }
+        )

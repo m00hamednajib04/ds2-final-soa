@@ -44,7 +44,7 @@
 | ML Anomaly Detector & Metrics | `skills/anomaly.py` (`IsolationForest` + z-score), `scripts/evaluate_models.py`, `reports/ml_metrics.json` |
 | LangGraph StateGraph & `interrupt()` | `agent/graph.py` (`build_graph`), `agent/nodes.py` (`human_approval`), `agent/routing.py` |
 | `SkillGraphMCP` + 3 Skill Classes | `mcp_server/server.py` (`create_server`, `_BearerAuthMiddleware`), `skills/ast_architecture_auditor.py`, `skills/job_market_analyzer.py`, `skills/credential_minter.py` |
-| Live LLM (Groq/Ollama) + Fallback | `agent/llm.py` → `LLMQuestionGenerator` (`groq` / `ollama`), `FallbackQuestionGenerator`, `review_questions()` |
+| Live LLM (Groq/Ollama) + Voice Oral Q&A | `agent/llm.py` (`LLMQuestionGenerator`, `transcribe_audio_bytes`, `evaluate_oral_answer`), `backend/submissions/views.py` (`OralDefenseRespondView`), `dashboard/voice.py` |
 | Solidity Contract & Web3 Client | `blockchain/contracts/SkillCredentialRegistry.sol` (`anchor`, `verify`, `revoke`), `blockchain/client.py` |
 | Credential Revocation Endpoint | `backend/credentials/views.py` → `CredentialRevokeView` (delegates to MCP `revoke_verifiable_credential`) |
 | n8n Boundary Workflow | `workflows/tuniskill_n8n_boundary_workflow.json` & `backend/workflows/webhooks.py` |
@@ -63,8 +63,9 @@ If asked to modify a parameter live during the defense:
    - File: `skills/credential_minter.py` → `MIN_COMPETENCIES_AT_LEVEL_2 = 3` and `eligibility()`
 4. **Change IsolationForest Contamination / Z-Score Threshold:**
    - File: `skills/anomaly.py` → `CONTAMINATION = 0.1`, `Z_THRESHOLD = 4.0`
-5. **Switch Oral-Defense Question Generator Between Fallback / Groq / Ollama:**
-   - File: `.env` → `LLM_PROVIDER=groq` + `GROQ_API_KEY=...` (or `LLM_PROVIDER=ollama` + `OLLAMA_BASE_URL=...`), then `docker compose up -d worker`.
+5. **Switch Oral-Defense Question Generator & Voice Evaluator Between Fallback / Groq / Ollama:**
+   - File: `.env` → `LLM_PROVIDER=groq` + `GROQ_API_KEY=...` (or `LLM_PROVIDER=ollama` + `OLLAMA_BASE_URL=...`), then `docker compose up -d worker backend dashboard`.
+   - Voice UI: Streamlit `report_view()` runs `"Practice Oral Defense"` (Web Speech `speechSynthesis` TTS + `st.audio_input` -> `/api/v1/evaluations/{run_id}/oral-defense/`), and Reviewer approval queue supports multi-language Whisper dictation (`dashboard/voice.py`).
 
 ---
 

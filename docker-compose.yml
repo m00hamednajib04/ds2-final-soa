@@ -149,6 +149,7 @@ services:
     command: ["streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true", "--browser.gatherUsageStats", "false"]
     environment:
       API_BASE_URL: http://backend:8000
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
     ports: ["127.0.0.1:8502:8501"]
     depends_on:
       backend: {condition: service_healthy}

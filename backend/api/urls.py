@@ -14,6 +14,7 @@ from credentials.views import (
 from submissions.views import (
     EvaluationReportView,
     MentorFeedbackView,
+    OralDefenseRespondView,
     ReevaluateView,
     SubmissionDetailView,
     SubmissionListCreateView,
@@ -41,6 +42,11 @@ urlpatterns = [
     ),
     path("evaluations/<int:run_id>/report/", EvaluationReportView.as_view(), name="report"),
     path("evaluations/<int:run_id>/feedback/", MentorFeedbackView.as_view(), name="feedback"),
+    path(
+        "evaluations/<int:run_id>/oral-defense/",
+        OralDefenseRespondView.as_view(),
+        name="oral-defense",
+    ),
     path("executions/", ExecutionListView.as_view(), name="execution-list"),
     path("executions/<int:pk>/", ExecutionDetailView.as_view(), name="execution-detail"),
     path("executions/<int:pk>/approval/", ApprovalView.as_view(), name="execution-approval"),

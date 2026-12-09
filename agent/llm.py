@@ -231,3 +231,259 @@ def review_questions(questions: list[dict], state: dict) -> list[str]:
         if q.get("competency") and q["competency"] not in codes:
             issues.append(f"question {i} uses unknown competency '{q['competency']}'")
     return issues
+
+
+class OralDefenseEvaluation(BaseModel):
+    """Structured evaluation of a student's spoken oral-defense response."""
+
+    score_0_100: int = Field(ge=0, le=100)
+    verdict: str = Field(pattern=r"^(PASS|PARTIAL|NEEDS_REVIEW)$")
+    spoken_feedback: str = Field(min_length=5, max_length=600)
+    follow_up_question: str = Field(min_length=5, max_length=300)
+    source: str = Field(default="FALLBACK", max_length=24)
+
+
+def transcribe_audio_bytes(
+    audio_bytes: bytes,
+    filename: str = "answer.wav",
+    *,
+    provider: str | None = None,
+    api_key: str | None = None,
+    timeout: float = 30.0,
+    transport: httpx.BaseTransport | None = None,
+) -> dict[str, str]:
+    """Transcribe recorded oral-defense audio via Groq Whisper when configured."""
+    if not audio_bytes:
+        return {"transcript": "", "source": "EMPTY", "error": "Empty audio payload."}
+
+    prov = (provider or os.environ.get("LLM_PROVIDER", "none")).lower()
+    key = api_key if api_key is not None else os.environ.get("GROQ_API_KEY", "")
+    if prov != "groq" or not key:
+        return {
+            "transcript": "",
+            "source": "UNCONFIGURED",
+            "error": (
+                "Speech-to-text requires LLM_PROVIDER=groq and GROQ_API_KEY; "
+                "enter or edit the transcript directly for offline evaluation."
+            ),
+        }
+
+    stt_model = os.environ.get("STT_MODEL", "whisper-large-v3")
+    try:
+        with httpx.Client(timeout=timeout, transport=transport) as client:
+            resp = client.post(
+                "https://api.groq.com/openai/v1/audio/transcriptions",
+                headers={"Authorization": f"Bearer {key}"},
+                files={"file": (filename or "answer.wav", audio_bytes, "audio/wav")},
+                data={"model": stt_model, "response_format": "json"},
+            )
+            resp.raise_for_status()
+            text = str(resp.json().get("text", "")).strip()
+    except (httpx.HTTPError, ValueError) as exc:
+        return {
+            "transcript": "",
+            "source": "ERROR",
+            "error": f"Audio transcription failed: {exc}",
+        }
+
+    if not text:
+        return {
+            "transcript": "",
+            "source": "ERROR",
+            "error": "Audio transcription returned empty text.",
+        }
+    return {"transcript": text, "source": "GROQ_WHISPER", "error": ""}
+
+
+def _fallback_oral_evaluation(
+    question: str,
+    answer_text: str,
+    evidence_summary: str,
+) -> OralDefenseEvaluation:
+    """Deterministic evidence-grounded oral answer grader used when no LLM is configured."""
+    import re
+
+    stop_words = {
+        "and",
+        "the",
+        "for",
+        "are",
+        "but",
+        "not",
+        "you",
+        "all",
+        "can",
+        "use",
+        "how",
+        "why",
+        "who",
+        "its",
+        "via",
+        "our",
+        "that",
+        "this",
+        "with",
+        "from",
+        "your",
+        "have",
+        "what",
+        "when",
+        "where",
+        "which",
+        "about",
+        "would",
+        "could",
+        "should",
+        "their",
+        "there",
+        "these",
+        "those",
+        "does",
+        "into",
+    }
+    ref_tokens = {
+        tok
+        for tok in re.findall(r"[a-z0-9_-]{3,}", f"{question} {evidence_summary}".lower())
+        if tok not in stop_words
+    }
+    answer_words = re.findall(r"[a-z0-9_-]+", answer_text.lower())
+    answer_tokens = set(answer_words)
+    matched = sorted(ref_tokens & answer_tokens)
+
+    word_count = len(answer_words)
+    if word_count < 6:
+        return OralDefenseEvaluation(
+            score_0_100=25,
+            verdict="NEEDS_REVIEW",
+            spoken_feedback=(
+                "Your answer is too brief to verify understanding. "
+                "Explain your architectural choice and reference the specific module or test."
+            ),
+            follow_up_question=(
+                "Which file, security check, or test case proves this behavior in your project?"
+            ),
+            source="FALLBACK",
+        )
+
+    length_pts = min(45, 18 + word_count * 2)
+    denom = max(1, min(5, len(ref_tokens)))
+    match_pts = min(50, int((len(matched) / denom) * 50))
+    score = max(15, min(95, length_pts + match_pts))
+    verdict = "PASS" if score >= 70 else ("PARTIAL" if score >= 45 else "NEEDS_REVIEW")
+
+    if matched:
+        cited = ", ".join(matched[:3])
+        feedback = (
+            f"Good explanation touching on {cited}. "
+            "To make it stronger for the jury, cite exact error handling and test coverage."
+        )
+    else:
+        feedback = (
+            "You explained the general idea, but did not reference concrete project evidence. "
+            "Mention exact file paths, competency evidence, or test results from your report."
+        )
+
+    follow_up = (
+        "How would your implementation behave on invalid input or a failing dependency, "
+        "and which test verifies that?"
+    )
+    return OralDefenseEvaluation(
+        score_0_100=score,
+        verdict=verdict,
+        spoken_feedback=feedback,
+        follow_up_question=follow_up,
+        source="FALLBACK",
+    )
+
+
+def evaluate_oral_answer(
+    question: str,
+    answer_text: str,
+    evidence_summary: str,
+    *,
+    provider: str | None = None,
+    model: str | None = None,
+    api_key: str | None = None,
+    base_url: str | None = None,
+    timeout: float = 20.0,
+    transport: httpx.BaseTransport | None = None,
+) -> OralDefenseEvaluation:
+    """Evaluate a student's spoken answer against measured project evidence."""
+    import json
+
+    answer_clean = (answer_text or "").strip()
+    prov = (provider or os.environ.get("LLM_PROVIDER", "none")).lower()
+    key = api_key if api_key is not None else os.environ.get("GROQ_API_KEY", "")
+
+    if prov == "none" or (prov == "groq" and not key):
+        return _fallback_oral_evaluation(question, answer_clean, evidence_summary)
+
+    system_prompt = (
+        "You are an oral-defense examiner for a software engineering project. "
+        "Evaluate the student's spoken answer strictly against the provided evidence. "
+        "Return ONLY valid JSON with keys: score_0_100 (int 0-100), verdict "
+        "(PASS, PARTIAL, or NEEDS_REVIEW), spoken_feedback (concise plain text under 55 words "
+        "suitable for text-to-speech with no markdown), and follow_up_question (ending with ?)."
+    )
+    user_prompt = (
+        f"Question: {question}\n\n"
+        f"Measured Project Evidence:\n{evidence_summary}\n\n"
+        f"Student Spoken Answer:\n{answer_clean}"
+    )
+
+    try:
+        with httpx.Client(timeout=timeout, transport=transport) as client:
+            if prov == "groq":
+                chosen_model = model or os.environ.get("LLM_MODEL") or "llama-3.3-70b-versatile"
+                resp = client.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {key}"},
+                    json={
+                        "model": chosen_model,
+                        "temperature": 0.2,
+                        "response_format": {"type": "json_object"},
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                    },
+                )
+                resp.raise_for_status()
+                raw = resp.json()["choices"][0]["message"]["content"]
+                source_tag = "GROQ_LLM"
+            elif prov == "ollama":
+                chosen_model = model or os.environ.get("LLM_MODEL") or "llama3.1"
+                ollama_root = (
+                    base_url or os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+                ).rstrip("/")
+                resp = client.post(
+                    f"{ollama_root}/api/chat",
+                    json={
+                        "model": chosen_model,
+                        "stream": False,
+                        "format": "json",
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                    },
+                )
+                resp.raise_for_status()
+                raw = resp.json()["message"]["content"]
+                source_tag = "OLLAMA_LLM"
+            else:
+                return _fallback_oral_evaluation(question, answer_clean, evidence_summary)
+
+        parsed = json.loads(raw)
+        follow_up = str(parsed.get("follow_up_question", "")).strip()
+        if follow_up and not follow_up.endswith("?"):
+            follow_up = f"{follow_up}?"
+        return OralDefenseEvaluation(
+            score_0_100=int(parsed["score_0_100"]),
+            verdict=str(parsed["verdict"]).strip().upper(),
+            spoken_feedback=str(parsed["spoken_feedback"]).strip(),
+            follow_up_question=follow_up,
+            source=source_tag,
+        )
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+        return _fallback_oral_evaluation(question, answer_clean, evidence_summary)

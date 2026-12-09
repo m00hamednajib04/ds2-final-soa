@@ -260,10 +260,10 @@ def build_slides_spec(metrics: dict) -> list[dict]:
             "title": "6. Stateful LangGraph Agent, SkillGraphMCP & 3 Modular Skills",
             "subtitle": "Real cyclic StateGraph with PostgresSaver checkpointing and human-in-the-loop interrupt()",
             "cards": [
-                ("Cyclic LangGraph StateGraph", BLUE, [
+                ("Oral-Defense Voice & LangGraph", BLUE, [
                     "10 nodes: intake -> evaluate_repository (retry <=2) -> extract_competencies -> analyze_skill_gaps.",
                     "Oral-defense loop: generate_defense_questions <-> review_defense_questions (<=3 cycles + fallback).",
-                    "Gate: check_eligibility -> human_approval (PostgresSaver interrupt) -> issue_credential -> final_report.",
+                    "Voice Q&A (/oral-defense/): Groq Whisper STT + LLM/fallback grading + Web Speech TTS playback.",
                 ]),
                 ("SkillGraphMCP (FastMCP)", AMBER, [
                     "Resources: skillgraph://competencies, job-profiles, job-profiles/{code}, issuer/did-document.",
@@ -322,9 +322,9 @@ def build_slides_spec(metrics: dict) -> list[dict]:
                     "Salt stays off-chain with holder; anyone verifies independently via REST/GraphQL/CLI.",
                 ]),
                 ("Streamlit + Plotly Cockpit (:8502)", TEAL, [
-                    "Student: ZIP/Git upload, live SSE trace, competency radar, learning plan, VC download.",
+                    "Student: ZIP/Git upload, live SSE trace, radar, Voice Oral Defense (Whisper + Web Speech TTS), VC.",
                     "Employer: pseudonymous talent search, public verifier, 24-governorate Tunisia map.",
-                    "Reviewer: approval queue, defense feedback, credential revocation, system health.",
+                    "Reviewer: approval queue, multi-lang voice dictation (dashboard/voice.py), revocation, health.",
                 ]),
                 ("n8n Boundary Workflow", AMBER, [
                     "workflows/tuniskill_n8n_boundary_workflow.json (profile: n8n in docker-compose).",

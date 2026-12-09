@@ -90,6 +90,35 @@ def test_approved_decision_requires_reviewer_constraint(completed_run):
         )
 
 
+def test_oral_defense_respond_endpoint_respects_ownership_and_evaluates(
+    client_for, make_user, completed_run
+):
+    owner = make_user(Role.STUDENT)
+    run = completed_run(owner)
+    url = f"/api/v1/evaluations/{run.id}/oral-defense/"
+
+    assert client_for(Role.EMPLOYER).post(url, {"transcript": "hi"}, format="json").status_code == 403
+    assert client_for(Role.STUDENT).post(url, {"transcript": "hi"}, format="json").status_code == 404
+    assert client_for(user=owner).post(url, {}, format="json").status_code == 400
+
+    resp = client_for(user=owner).post(
+        url,
+        {
+            "question": "Explain PY_CORE findings in your project.",
+            "transcript": (
+                "Our PY_CORE module isolates validation errors and passes unit tests cleanly."
+            ),
+        },
+        format="json",
+    )
+    assert resp.status_code == 200
+    assert resp.data["evaluator_source"] == "FALLBACK"
+    assert resp.data["stt_source"] == "TEXT_INPUT"
+    assert 0 <= resp.data["score_0_100"] <= 100
+    assert resp.data["verdict"] in {"PASS", "PARTIAL", "NEEDS_REVIEW"}
+    assert resp.data["follow_up_question"].endswith("?")
+
+
 def test_assessment_and_gap_constraints(completed_run):
     run = completed_run()
     with pytest.raises(IntegrityError):

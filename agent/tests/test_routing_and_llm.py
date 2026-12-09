@@ -150,3 +150,84 @@ def test_provider_selection_from_env(monkeypatch):
     assert question_generator_from_env().provider == "fallback"  # no key → fallback
     monkeypatch.setenv("LLM_PROVIDER", "ollama")
     assert question_generator_from_env().provider == "ollama"
+
+
+def test_transcribe_audio_bytes_groq_and_unconfigured(monkeypatch):
+    import httpx
+
+    from agent.llm import transcribe_audio_bytes
+
+    monkeypatch.setenv("LLM_PROVIDER", "none")
+    offline = transcribe_audio_bytes(b"RIFF....", "ans.wav")
+    assert offline["source"] == "UNCONFIGURED"
+    assert offline["transcript"] == ""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "https://api.groq.com/openai/v1/audio/transcriptions"
+        return httpx.Response(200, json={"text": "We validated input with Django validators."})
+
+    ok = transcribe_audio_bytes(
+        b"RIFF....",
+        "ans.wav",
+        provider="groq",
+        api_key="test-key",
+        transport=httpx.MockTransport(handler),
+    )
+    assert ok == {
+        "transcript": "We validated input with Django validators.",
+        "source": "GROQ_WHISPER",
+        "error": "",
+    }
+
+
+def test_evaluate_oral_answer_fallback_and_mocked_groq(monkeypatch):
+    import json
+
+    import httpx
+
+    from agent.llm import evaluate_oral_answer
+
+    monkeypatch.setenv("LLM_PROVIDER", "none")
+    ev = "PY_CORE: score=85, level=INTERMEDIATE\nfinding backend/views.py:12"
+    fb_ok = evaluate_oral_answer(
+        "How does backend/views.py handle input validation?",
+        (
+            "In backend/views.py line 12 we validate input payloads with serializers and "
+            "raise validation errors before saving to the database."
+        ),
+        ev,
+    )
+    assert fb_ok.source == "FALLBACK"
+    assert fb_ok.score_0_100 >= 45
+    assert fb_ok.verdict in {"PASS", "PARTIAL"}
+    assert fb_ok.follow_up_question.endswith("?")
+
+    fb_short = evaluate_oral_answer("Why?", "dunno", ev)
+    assert fb_short.verdict == "NEEDS_REVIEW"
+
+    payload = {
+        "score_0_100": 88,
+        "verdict": "PASS",
+        "spoken_feedback": "Clear explanation referencing backend views and serializers.",
+        "follow_up_question": "What happens when malformed JSON is sent",
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "https://api.groq.com/openai/v1/chat/completions"
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": json.dumps(payload)}}]},
+        )
+
+    llm_res = evaluate_oral_answer(
+        "How does backend/views.py handle input validation?",
+        "We parse JSON via DRF serializers.",
+        ev,
+        provider="groq",
+        api_key="test-key",
+        transport=httpx.MockTransport(handler),
+    )
+    assert llm_res.source == "GROQ_LLM"
+    assert llm_res.score_0_100 == 88
+    assert llm_res.verdict == "PASS"
+    assert llm_res.follow_up_question.endswith("?")

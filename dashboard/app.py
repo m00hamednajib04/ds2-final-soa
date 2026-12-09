@@ -19,7 +19,7 @@ import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from dashboard import charts  # noqa: E402
+from dashboard import charts, voice  # noqa: E402
 from dashboard.api import ApiClient, ApiError  # noqa: E402
 
 API_BASE_URL = os.environ.get("API_BASE_URL", "http://localhost:8001")
@@ -220,6 +220,129 @@ def report_view(run_id: int, profiles: list[dict], user: dict | None = None) -> 
                 f"<small>`{q['source']}` · evidence `{q['evidence_ref']}`</small>",
                 unsafe_allow_html=True,
             )
+
+    def _render_tts(text: str, button_label: str, *, auto_play: bool = False) -> None:
+        import json as _json
+        import streamlit.components.v1 as _components
+
+        safe_js_text = (
+            _json.dumps(text)
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("&", "\\u0026")
+        )
+        safe_btn = _json.dumps(button_label)
+        auto_call = "speakText();" if auto_play else ""
+        _components.html(
+            f"""
+            <div style="display:flex;align-items:center;gap:8px;font-family:sans-serif;">
+              <button id="tts-btn" onclick="speakText()"
+                style="background:#2563eb;color:#fff;border:none;padding:6px 14px;
+                       border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;">
+                🔊
+              </button>
+              <span id="tts-status" style="font-size:12px;color:#94a3b8;"></span>
+            </div>
+            <script>
+              const msgText = {safe_js_text};
+              document.getElementById("tts-btn").textContent = "🔊 " + {safe_btn};
+              function speakText() {{
+                const synth = window.speechSynthesis ||
+                  (window.parent && window.parent.speechSynthesis);
+                const statusEl = document.getElementById("tts-status");
+                if (!synth) {{
+                  statusEl.textContent = "Web Speech TTS unavailable in this browser.";
+                  return;
+                }}
+                synth.cancel();
+                const u = new SpeechSynthesisUtterance(msgText);
+                u.lang = "en-US";
+                u.rate = 1.0;
+                statusEl.textContent = "Speaking...";
+                u.onend = () => {{ statusEl.textContent = ""; }};
+                synth.speak(u);
+              }}
+              {auto_call}
+            </script>
+            """,
+            height=44,
+        )
+
+    with st.expander("🎙️ Practice Oral Defense (Voice STT + Spoken LLM Feedback)", expanded=False):
+        q_options = [q["question"] for q in report.get("defense_questions", [])] or [
+            "Explain the architecture and test evidence of your submitted project."
+        ]
+        selected_q = st.selectbox(
+            "Select defense question",
+            options=q_options,
+            key=f"oral_q_{run_id}",
+        )
+        _render_tts(selected_q, "Read Question Aloud")
+        audio_val = (
+            st.audio_input(
+                "Record spoken answer (uses Groq Whisper when configured)",
+                key=f"oral_rec_{run_id}",
+            )
+            if hasattr(st, "audio_input")
+            else st.file_uploader(
+                "Upload spoken answer audio (.wav/.mp3/.webm)",
+                type=["wav", "mp3", "webm", "m4a"],
+                key=f"oral_rec_{run_id}",
+            )
+        )
+        transcript_input = st.text_area(
+            "Spoken answer transcript (auto-filled when Groq Whisper is active, or type/edit)",
+            key=f"oral_txt_{run_id}",
+            height=90,
+        )
+        if st.button("Evaluate Oral Answer", key=f"oral_go_{run_id}"):
+            if audio_val is None and not transcript_input.strip():
+                st.warning("Record audio or enter a transcript first.")
+            else:
+                payload = {"question": selected_q}
+                if transcript_input.strip():
+                    payload["transcript"] = transcript_input.strip()
+                files = (
+                    {
+                        "audio": (
+                            getattr(audio_val, "name", "answer.wav"),
+                            audio_val.getvalue(),
+                            "audio/wav",
+                        )
+                    }
+                    if audio_val is not None
+                    else None
+                )
+                try:
+                    res = api().post(
+                        f"/api/v1/evaluations/{run_id}/oral-defense/",
+                        payload=payload,
+                        files=files,
+                    )
+                    st.session_state[f"oral_res_{run_id}"] = res
+                except ApiError as exc:
+                    msg = (
+                        exc.detail.get("detail")
+                        if isinstance(exc.detail, dict)
+                        else str(exc.detail)
+                    )
+                    st.error(f"Oral evaluation error: {msg}")
+
+        oral_res = st.session_state.get(f"oral_res_{run_id}")
+        if oral_res:
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Oral score", f"{oral_res['score_0_100']}/100")
+            c2.metric("Verdict", oral_res["verdict"])
+            c3.metric("Engine", f"{oral_res['evaluator_source']} · {oral_res['stt_source']}")
+            st.markdown(f"**Transcript:** {oral_res['transcript']}")
+            st.info(f"**Examiner feedback:** {oral_res['spoken_feedback']}")
+            st.markdown(f"**Follow-up question:** {oral_res['follow_up_question']}")
+            _render_tts(
+                f"{oral_res['spoken_feedback']} Follow-up question: {oral_res['follow_up_question']}",
+                "Speak Feedback & Follow-up",
+                auto_play=True,
+            )
+
     st.subheader("Mentor feedback")
     for fb in report["feedback"]:
         stars = "★" * fb["rating"] + "☆" * (5 - fb["rating"])
@@ -385,6 +508,25 @@ def employer_view() -> None:
         st.caption(charts.load_governorates()["note"])
 
 
+def voice_notes(execution_id: int, comment_key: str) -> None:
+    """Oral defense: reviewer records spoken notes and Groq Whisper transcribes them."""
+    with st.container(border=True):
+        st.markdown("🎙️ **Oral defense: dictate the answers or reviewer notes**")
+        if not voice.stt_available():
+            st.caption("Voice dictation needs GROQ_API_KEY on the dashboard. Typing still works.")
+            return
+        label = st.selectbox("Spoken language", list(voice.LANGUAGES), key=f"l-{execution_id}")
+        clip = st.audio_input("Record", key=f"a-{execution_id}")
+        if clip is not None and st.button("Transcribe", key=f"t-{execution_id}"):
+            try:
+                text = voice.transcribe(clip.getvalue(), voice.LANGUAGES[label])
+            except Exception as exc:  # network, quota or API error: never break the page
+                st.error(f"Transcription failed: {exc}")
+            else:
+                previous = st.session_state.get(comment_key, "")
+                st.session_state[comment_key] = f"{previous}\n{text}".strip()
+
+
 def admin_view(user: dict) -> None:
     queue, all_exec, chain, system = st.tabs(
         ["Approval queue", "Executions & traces", "Credentials & transactions", "System"]
@@ -407,7 +549,8 @@ def admin_view(user: dict) -> None:
                     detail["evaluation_run"], results(api().get("/api/v1/job-profiles/")), user
                 )
                 if user["role"] == "REVIEWER":
-                    comment = st.text_area("Comment", key=f"c-{ex['id']}")
+                    voice_notes(ex["id"], f"c-{ex['id']}")
+                    comment = st.text_area("Oral-defense notes / comment", key=f"c-{ex['id']}")
                     a, r = st.columns(2)
                     for col, decision in ((a, "APPROVE"), (r, "REJECT")):
                         if col.button(decision.title(), key=f"{decision}-{ex['id']}"):
